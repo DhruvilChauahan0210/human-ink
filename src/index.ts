@@ -388,6 +388,8 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
     const line = penWidth(size);
     const wide = o.width ?? line * (toolOf(o.pen)?.width ?? 1);
     const fat = toolOf(o.pen) && !flat && !/^(underline|strike)/.test(type) ? Math.max(0, wide - line) / 2 + wide * 0.22 + 1 : 0;
+    // And underlines lower, by as much as it is thicker.
+    const drop = toolOf(o.pen) && type == 'underline' ? Math.max(0, wide - line) / 2 + wide * 0.35 : 0;
     const pad: [number, number] = typeof o.padding == 'number' ? [o.padding, o.padding] : o.padding ?? [v * size + fat, h * size + fat];
     const shape: MarkShape = {
       pad, size, roughness,
@@ -408,7 +410,7 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
       : [[{ ...lines[lines.length - 1], x: all.x, w: all.w }, box]];
     ink.set(
       parts.flatMap(([l, b]) =>
-        markLines(type, [l], b, shape, rnd).map((points) =>
+        markLines(type, [{ ...l, base: l.base + drop }], b, shape, rnd).map((points) =>
           ink.line(points, o.pen && !flat ? penWidth(size) : o.width ?? (flat ? l.size * 0.86 : Math.min(7, Math.max(2, size * 0.075))), rnd),
         ),
       ),

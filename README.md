@@ -1,4 +1,4 @@
-![The same page twice: as generated, and with a few pen marks on it](https://raw.githubusercontent.com/DhruvilChauahan0210/human-ink/main/docs/before-after.png)
+![Five invented websites side by side, with the word human written across all of them in chalk, fountain pen, brush, pencil and marker](https://raw.githubusercontent.com/DhruvilChauahan0210/human-ink/main/docs/human-ink.png)
 
 # Human Ink
 

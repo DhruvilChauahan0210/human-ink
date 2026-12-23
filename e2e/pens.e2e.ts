@@ -54,3 +54,25 @@ for (const pen of PENS) {
     }
   });
 }
+
+for (const pen of PENS.slice(1)) {
+  test(`${pen}: an underline stands clear of letters without tails`, async ({ page }) => {
+    await page.goto('/pens.html');
+    await page.waitForFunction('window.h');
+    for (const size of [16, 40, 150]) {
+      await page.evaluate(([p, s]) => {
+        const w = document.querySelector<HTMLElement>('#w')!;
+        w.textContent = 'near the end';
+        w.style.cssText = `font:${s}px Arial, sans-serif`;
+        const g = window as never as { h: typeof import('../src/index'); was?: { remove(): void } };
+        g.was?.remove();
+        const ink = g.h.underline(w, { pen: p, color: '#000', draw: 'manual' });
+        g.was = ink;
+        ink.seek(1);
+      }, [pen, size] as const);
+      const { both, inked } = await shared(page);
+      expect(inked).toBeGreaterThan(20);
+      expect(both, `at ${size}px`).toBe(0);
+    }
+  });
+}
