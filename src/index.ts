@@ -127,7 +127,9 @@ function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
       const roughness = o.roughness ?? 1;
       if (!tool) return pen(points, { width, roughness, flat }, rnd);
       const w = o.width ?? width * tool.width;
-      return { ...pen(points, { width: w, roughness: 0 }, rnd), strands: lay(points, o.pen as Exclude<PenTool, 'ink'>, w, roughness, rnd) };
+      const strands = lay(points, o.pen as Exclude<PenTool, 'ink'>, w, roughness, rnd);
+      // What uncovers the strands stands for the stroke; the grain wants the pen's own width.
+      return { ...cover(strands), strands, half: [w * 0.6] };
     },
     set(next: Stroke[]) {
       strokes = next;
@@ -148,7 +150,7 @@ function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
         const shape = document.createElementNS(NS, 'path');
         clip.append(shape);
         defs.append(clip);
-        clips.push({ path: shape, group: g, reach: cover(q.strands!), was: 0 });
+        clips.push({ path: shape, group: g, reach: { ...q, half: cover(q.strands!).half, strands: undefined }, was: 0 });
         return g;
       });
       svg.replaceChildren(defs, ...groups);

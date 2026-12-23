@@ -30,7 +30,8 @@ button, input { font: inherit; color: inherit }
 button { background: none; border: 0; border-radius: 0; cursor: pointer }
 a { color: inherit }
 code, pre { font-family: var(--mono) }
-main > section { position: relative; background: var(--ground); color: var(--type) }
+/* The shadow closes the hairline between two sections of a fractional height. */
+main > section { position: relative; background: var(--ground); color: var(--type); box-shadow: 0 1px 0 var(--ground) }
 /* Text links and quiet buttons. */
 .link { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em }
 .link:hover { text-decoration-thickness: 4px }

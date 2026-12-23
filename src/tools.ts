@@ -55,8 +55,8 @@ export const TOOLS: Record<Exclude<PenTool, 'ink'>, Tool> = {
     width: 1.1, color: '#3b3d42', font: `"Long Cang", ${FALLBACK}`, size: 1.25,
     // The tooth of the paper lightens the lead, it never cuts it to dots.
     grain: (seed, w) =>
-      `<feTurbulence type="fractalNoise" baseFrequency="${w > 14 ? 0.7 : 0.8}" numOctaves="3" seed="${seed}" result="n"/>` +
-      `<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${w > 14 ? '-1.3 1.4' : '-2.6 2.15'}" result="t"/>` +
+      `<feTurbulence type="fractalNoise" baseFrequency="${w > 20 ? 0.83 : 1.27}" numOctaves="2" seed="${seed}" result="n"/>` +
+      `<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${w > 14 ? '-1.3 1.4' : '-1.6 1.6'}" result="t"/>` +
       '<feComposite in="SourceGraphic" in2="t" operator="in"/>',
   },
   marker: {
@@ -75,7 +75,7 @@ export const TOOLS: Record<Exclude<PenTool, 'ink'>, Tool> = {
     width: 2.4, color: '#f6f3ea', font: `"Long Cang", ${FALLBACK}`, size: 1.25,
     // Dust: a fine tooth, and slow patches where the stick bore down harder.
     grain: (seed, w) =>
-      `<feTurbulence type="fractalNoise" baseFrequency="${w > 14 ? 0.42 : 0.5}" numOctaves="3" seed="${seed}" result="n"/>` +
+      `<feTurbulence type="fractalNoise" baseFrequency="${w > 20 ? 0.42 : 0.67}" numOctaves="3" seed="${seed}" result="n"/>` +
       `<feTurbulence type="fractalNoise" baseFrequency="${(0.9 / clamp(w, 8, 40)).toFixed(3)}" numOctaves="2" seed="${seed + 9}" result="m"/>` +
       `<feDisplacementMap in="SourceGraphic" in2="n" scale="${clamp(w * 0.3, 2, 8).toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="d"/>` +
       '<feComposite in="n" in2="m" operator="arithmetic" k2=".7" k3=".3" result="c"/>' +
@@ -175,7 +175,7 @@ export function lay(line: Point[], tool: Exclude<PenTool, 'ink'>, width: number,
         (i) => {
           const s = at[i];
           if (s < late || s > length - early) return 0;
-          return lead * clamp(0.72 - out * 0.3 + press[i] * 0.3 + skip[i] * 1.35, 0, 1.6) * clamp((s - late) / 6) * clamp((length - early - s) / 14);
+          return lead * clamp(0.74 - out * 0.85 + press[i] * 0.3 + skip[i] * 1.35, 0, 1.6) * clamp((s - late) / 6) * clamp((length - early - s) / 14);
         },
         0.62 - out * 0.22,
       );
