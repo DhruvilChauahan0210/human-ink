@@ -1,0 +1,73 @@
+/* --k is a pixel of the 1440 (or 390) design, by width: the two pages always fill the screen. */
+#skill { --k: clamp(1px, 100vw / 390, 1.45px); --edge: var(--side); padding-top: calc(52 * var(--k)); overflow-x: clip }
+#skill h2 { font: 900 calc(50 * var(--k))/.94 var(--face); letter-spacing: -.035em; word-spacing: .05em; color: var(--head) }
+#skill h2 span { display: block }
+#skill h2 i { font-style: normal; white-space: nowrap }
+#skill h3, #skill figcaption, #skill .switch button { font: 800 max(17px, calc(22 * var(--k)))/1.15 var(--face); letter-spacing: -.015em }
+#skill .top { padding: 0 var(--edge) }
+#skill .top p { margin-top: calc(18 * var(--k)); max-width: 34em; text-wrap: balance }
+
+/* The switch is for one page at a time; with room for both, the captions do its job. */
+#skill .switch { display: flex; margin-top: calc(26 * var(--k)); padding: 0 var(--edge); gap: calc(22 * var(--k)) }
+#skill .switch button { min-height: 48px; border-bottom: 5px solid transparent; font-size: max(17px, calc(18 * var(--k))); white-space: nowrap }
+#skill .switch [aria-pressed='true'] { border-color: currentColor }
+#skill figcaption, #skill .before { display: none }
+
+/* The shop: a tidy page of the kind that gets forgotten. */
+#skill .shop { --blue: #1f55d3; position: relative; background: #fff; color: #1b2230; font: 450 max(14px, calc(16 * var(--k)))/1.5 var(--face); display: grid }
+#skill .nav { display: flex; align-items: baseline; gap: calc(18 * var(--k)); padding: calc(18 * var(--k)) var(--edge); font-size: max(13px, calc(14 * var(--k))) }
+#skill .nav b { margin-right: auto; font-size: max(15px, calc(17 * var(--k))); font-weight: 700 }
+#skill .nav span:nth-of-type(n + 3) { display: none }
+#skill .intro { padding: calc(14 * var(--k)) var(--edge) 0 }
+#skill .big { font-size: calc(38 * var(--k)); font-weight: 700; line-height: 1.08; letter-spacing: -.025em; text-wrap: balance }
+#skill .lede { margin-top: calc(14 * var(--k)); line-height: 1.65; color: #3d4657; text-wrap: pretty }
+#skill .act { margin-top: calc(22 * var(--k)) }
+#skill .book { display: inline-block; padding: .72em 1.15em; background: var(--blue); color: #fff; font-weight: 650; border-radius: 6px }
+#skill .pic { margin: calc(34 * var(--k)) var(--edge) 0; background: #e6edf9; display: grid; place-items: center; padding: calc(18 * var(--k)) }
+#skill .pic svg { width: 62%; fill: none; stroke: #1b2230; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round }
+#skill .pic .sp { stroke-width: .8 }
+#skill .offer { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: calc(34 * var(--k)); padding: calc(34 * var(--k)) calc(var(--edge) + 14 * var(--k)) calc(96 * var(--k)) var(--edge) }
+#skill .offer .name { font-size: calc(22 * var(--k)); font-weight: 700; color: #1b2230; line-height: 1.2; margin-bottom: .3em }
+#skill .offer p { color: #3d4657; text-wrap: balance }
+#skill .offer .price { font-size: calc(50 * var(--k)); font-weight: 700; line-height: 1; letter-spacing: -.03em; color: #1b2230 }
+
+#skill .foot { display: grid; gap: calc(44 * var(--k)); padding: calc(30 * var(--k)) var(--edge) calc(56 * var(--k)) }
+#skill h3 { margin-bottom: .7em }
+#skill ol { list-style-position: inside; display: grid; gap: .55em }
+#skill li::marker { font-weight: 700 }
+#skill .foot button.link { text-align: left }
+#skill .stop { margin-top: .55em }
+#skill .line { display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--k)); border-top: 2px solid; padding: calc(12 * var(--k)) 0 }
+#skill .line button { flex: none; min-width: 5.6em; min-height: max(44px, calc(44 * var(--k))) }
+#skill .line button.link { text-align: center }
+#skill code { font-size: max(13px, calc(13.5 * var(--k))); line-height: 1.45 }
+#skill code span { white-space: nowrap }
+#skill li, #skill .stop, #skill .line p { text-wrap: pretty }
+#skill .get { display: flex; flex-direction: column }
+#skill .title { display: contents }
+#skill .title a { order: 1; align-self: start; margin-top: calc(10 * var(--k)) }
+
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) {
+  #skill { --k: calc(100vw / 1440); padding-top: calc(44 * var(--k)) }
+  #skill .top { display: grid; grid-template-columns: 1fr calc(50vw - 12 * var(--k) - 2 * var(--edge)); align-items: end }
+  #skill h2 { font-size: calc(100 * var(--k)); white-space: nowrap; grid-area: 1 / 1 / 2 / 3 }
+  #skill .top p { grid-area: 1 / 2; margin: 0; padding-bottom: calc(6 * var(--k)); font-size: max(15px, calc(18 * var(--k))); line-height: 1.38 }
+  #skill .switch { display: none }
+  #skill .pair { display: grid; grid-template-columns: 1fr 1fr; gap: calc(24 * var(--k)); margin-top: calc(28 * var(--k)) }
+  #skill .before { display: block }
+  #skill figcaption { display: block; padding: 0 var(--edge) calc(12 * var(--k)) }
+  #skill .shop { grid-template-columns: 1fr calc(262 * var(--k)); font-size: max(13px, calc(16 * var(--k))) }
+  #skill .nav { grid-column: 1 / -1; gap: calc(26 * var(--k)) }
+  #skill .nav span:nth-of-type(n) { display: inline }
+  #skill .intro { padding: calc(20 * var(--k)) calc(28 * var(--k)) 0 var(--edge) }
+  #skill .pic { margin: calc(24 * var(--k)) var(--edge) 0 0; align-self: stretch }
+  #skill .pic svg { width: 88% }
+  #skill .big { font-size: calc(42 * var(--k)) }
+  #skill .offer { grid-column: 1 / -1; padding: calc(34 * var(--k)) var(--edge) calc(34 * var(--k)); grid-template-columns: calc(226 * var(--k)) auto; justify-content: start; column-gap: calc(42 * var(--k)) }
+  #skill .offer .price { font-size: calc(66 * var(--k)) }
+  #skill .foot { grid-template-columns: 1fr 1fr; gap: calc(24 * var(--k) + 2 * var(--edge)); padding: calc(30 * var(--k)) var(--edge) calc(44 * var(--k)) }
+  #skill .get { grid-area: 1 / 1 }
+  #skill .title { display: flex; align-items: baseline; justify-content: space-between }
+  #skill .title a { margin: 0 }
+  #skill code { font-size: max(13px, calc(17 * var(--k))) }
+}

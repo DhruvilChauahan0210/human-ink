@@ -1,0 +1,236 @@
+/*
+ * The opening screen. Five sites set the sentence; one line, changing pen at every border,
+ * writes its last word. One clock moves that line, so it is always one hand.
+ */
+import { circle, sketch, write, type Ink, type PenTool } from 'human-ink';
+import { $, $$, flip, fonts, inkOn, onInk, seen, still } from '../page';
+import { word } from './hero-word';
+
+/** Milliseconds: the first writing, writing again, taking it back, the beat at a border, and the small marks. */
+const FIRST = 4400;
+const AGAIN = 2200;
+const BACK = 780;
+const BEAT = 120;
+const MARKS = 620;
+
+const PENS: { pen: PenTool; width: number; seed: number }[] = [
+  { pen: 'chalk', width: 29, seed: 4 },
+  { pen: 'fountain', width: 38, seed: 4 },
+  { pen: 'brush', width: 44, seed: 9 },
+  { pen: 'pencil', width: 27, seed: 4 },
+  { pen: 'marker', width: 29, seed: 4 },
+];
+
+const tall = () => innerWidth <= innerHeight;
+const unit = () => (tall() ? Math.min(innerWidth / 390, innerHeight / 720) : Math.min(innerWidth / 1440, innerHeight / 900));
+const part = (t: number) => Math.min(1, Math.max(0, t));
+
+// ── Drawings ─────────────────────────────────────────────────────────────────
+function drawings() {
+  $('#hero-spokes').innerHTML = [43, 173].map((x) => Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2 + 0.1;
+    return `<path d="M${x} 88L${(x + 41 * Math.cos(a)).toFixed(1)} ${(88 + 41 * Math.sin(a)).toFixed(1)}"/>`;
+  }).join('')).join('');
+
+  // A section through the stair, going down to the garden: 226 wide, 190 tall.
+  const [go, rise, n] = [13, 9.5, 12];
+  const [x0, y0] = [44, 40];
+  const steps = Array.from({ length: n }, () => `v${rise}h${go}`).join('');
+  const end = [x0 + go * n, y0 + rise * n];
+  const posts = Array.from({ length: n / 2 }, (_, i) => `M${x0 + go * (i * 2 + 0.5)} ${y0 + rise * (i * 2 + 1)}v-31`).join('');
+  $('#hero-stair').innerHTML = `<svg viewBox="0 0 226 190" aria-hidden="true">
+    <defs><pattern id="hero-earth" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke-width="1.1"/></pattern></defs>
+    <path d="M0 ${y0}H${x0}${steps}H226V${end[1] + 12}H${end[0] - 6}L${x0 - 4} ${y0 + 14}H0Z" fill="#22262a"/>
+    <path d="M0 ${y0 + 14}H${x0 - 4}L${end[0] - 6} ${end[1] + 12}H226V190H0Z" fill="url(#hero-earth)" stroke="none"/>
+    <path d="${posts}" stroke-width=".8"/>
+    <path d="M0 ${y0 - 31}H${x0}L${end[0]} ${end[1] - 31}H214" stroke-width="2"/>
+  </svg>`;
+}
+
+/** The bill: every name as wide as the column. */
+function fit() {
+  for (const s of $$('#hero .bill span')) {
+    const room = s.parentElement!.clientWidth;
+    if (!room) continue;
+    s.style.cssText = 'display:inline-block;font-size:100px';
+    const size = (100 * room) / s.offsetWidth;
+    s.style.cssText = `font-size:${size}px`;
+  }
+}
+
+// ── The line and the small marks ─────────────────────────────────────────────
+interface Part { ink: Ink; from: number; to: number; at: number }
+let parts: Part[] = [];
+let marks: Ink[] = [];
+let ring: Ink | undefined;
+let line: ReturnType<typeof word>;
+
+function lay() {
+  parts.forEach((p) => p.ink.remove());
+  marks.forEach((m) => m.remove());
+  const stage = $('#hero .stage');
+  const [W, H] = [stage.clientWidth, stage.clientHeight];
+  const [up, u] = [tall(), unit()];
+  line = word({ W, H, u, tall: up });
+  const k = up ? Math.min(u, H / 728) * 0.5 : u;
+  parts = $$('#hero .ink').map((el, i) => {
+    const { pen, width, seed } = PENS[i];
+    const reach = width * k * 11 + 60;
+    const cut = line.cut(i, up ? 0 : W * 0.05, reach, pen == 'brush' ? 40 * k : reach);
+    // No tremor of the pen's own: each piece would shake differently, and they must meet at the borders.
+    return { from: cut.from, to: cut.to, at: -1, ink: sketch(el, cut.d, { pen, color: 'var(--paint)', seed, width: width * k, roughness: 0, draw: 'manual' }) };
+  });
+  marks = up ? [] : [
+    write('#hero-pie', { pen: 'chalk', color: 'var(--paint)', draw: 'manual' }),
+    write('#hero-addr', { pen: 'fountain', draw: 'manual' }),
+    circle('#hero-nine', { pen: 'brush', color: 'var(--paint)', width: 6 * u, draw: 'manual' }),
+    write('#hero-cat', { pen: 'pencil', color: 'var(--paint)', draw: 'manual' }),
+    circle('#hero-four', { pen: 'marker', color: 'var(--paint)', width: 5 * u, draw: 'manual' }),
+  ];
+}
+
+// ── One clock ────────────────────────────────────────────────────────────────
+/** How far along the line the hand is (its own length, 0 to 1), and how far the small marks are. */
+let pos = 0;
+let extra = 0;
+let frame = 0;
+/** How many pieces have their ink ready. Laying it is the slow part, so it is done one piece a frame, before the hand moves. */
+let laid = 0;
+const READY = 1e-6;
+
+function paint() {
+  const s = pos * line.length;
+  for (const [i, q] of parts.entries()) {
+    // A piece that is ready but not reached holds a dot of ink, out of sight beyond its border.
+    const t = Math.max(i < laid ? READY : 0, part((s - q.from) / (q.to - q.from)));
+    if (t !== q.at) q.ink.seek((q.at = t));
+  }
+}
+const paintMarks = () => marks.forEach((m, i) => m.seek(part((extra - i * 0.12) / 0.52)));
+
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+}
+function settle(on: boolean) {
+  stop();
+  laid = on ? parts.length : 0;
+  pos = extra = +on;
+  paint();
+  paintMarks();
+}
+/** Write from wherever the hand is to the end. */
+function writeOn(ms: number) {
+  stop();
+  if (still()) return settle(true);
+  const go = line.rhythm(ms, (BEAT * ms) / FIRST);
+  const [from, had] = [go.when(pos * line.length), extra];
+  let t0 = 0;
+  const tick = (now: number) => {
+    if (laid < parts.length) {
+      laid++;
+      paint();
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    const t = from + now - (t0 ||= now);
+    if (pos < 1) {
+      pos = t >= ms ? 1 : go.at(t) / line.length;
+      paint();
+    }
+    if (t > ms) {
+      extra = Math.min(1, had + (t - ms) / MARKS);
+      paintMarks();
+    }
+    frame = pos < 1 || extra < 1 ? requestAnimationFrame(tick) : 0;
+  };
+  frame = requestAnimationFrame(tick);
+}
+/** Take it back, quicker than it came, the marks with it. */
+function unwrite(then: () => void) {
+  stop();
+  const end = () => {
+    settle(false);
+    then();
+  };
+  if (still()) return end();
+  const [from, had] = [pos, extra];
+  const ms = 260 + (BACK - 260) * from;
+  let t0 = 0;
+  const tick = (now: number) => {
+    const t = part((now - (t0 ||= now)) / ms);
+    if (t >= 1) return end();
+    pos = from * (1 - t * t * (1.6 - 0.6 * t));
+    extra = had * part(1 - t * 2.4);
+    paint();
+    paintMarks();
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+}
+
+// ── The switch ───────────────────────────────────────────────────────────────
+/** What the visitor asked for last; the page's ink follows once the line is gone. */
+let want = true;
+let mine = false;
+function set(on: boolean) {
+  want = on;
+  $('#ink-switch').setAttribute('aria-checked', String(on));
+  if (on) {
+    if (!inkOn()) tell(true, 200);
+    ring?.replay();
+    writeOn(AGAIN);
+  } else {
+    ring?.seek(0);
+    unwrite(() => want || tell(false, 0));
+  }
+}
+function tell(on: boolean, ms: number) {
+  mine = true;
+  flip(on, ms);
+  mine = false;
+}
+
+export async function init() {
+  drawings();
+  await fonts('100px Caprasimo', '100px Anton', '30px "La Belle Aurore"', '30px "Long Cang"', '20px "Alegreya Variable"', '20px "Archivo Variable"', '800 20px "Hanken Grotesk Variable"');
+  fit();
+  lay();
+  settle(false);
+  ring = circle('#ink-switch b', { pen: 'marker', color: '#d4001a', padding: [9, 17], draw: 'manual' });
+
+  const hero = $('#hero');
+  seen(hero, () => {
+    if (!want) return;
+    if (still()) ring!.seek(1);
+    else ring!.replay();
+    writeOn(FIRST);
+  }, 0.2);
+  // Nobody watching: finish at once rather than draw off screen.
+  new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting && frame && want) settle(true);
+  }).observe(hero);
+
+  $('#ink-switch').addEventListener('click', () => set(!want));
+  // Ink switched from somewhere else on the page.
+  onInk((on) => {
+    if (mine || on == want) return;
+    want = on;
+    $('#ink-switch').setAttribute('aria-checked', String(on));
+    ring?.seek(+on);
+    settle(on);
+  });
+
+  let was = `${innerWidth} ${innerHeight}`;
+  let wait = 0;
+  addEventListener('resize', () => {
+    clearTimeout(wait);
+    wait = window.setTimeout(() => {
+      if (was == (was = `${innerWidth} ${innerHeight}`)) return;
+      fit();
+      lay();
+      settle(want);
+      if (!want && inkOn()) tell(false, 0);
+    }, 80);
+  });
+}

@@ -1,0 +1,63 @@
+#sign { min-height: 100svh; display: flex; flex-direction: column; overflow: clip }
+#sign h2 { padding: calc(30 * var(--u)) var(--side) 0; font: 400 calc(168 * var(--u))/.94 var(--face); letter-spacing: -.02em; color: var(--head); white-space: nowrap }
+
+/* The line. Signing here must not scroll the page; everywhere else must. */
+#sign .pad { position: relative; flex: 1 0 calc(352 * var(--u)); touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none }
+#sign .pad::before { content: ""; position: absolute; left: var(--side); right: var(--side); bottom: calc(64 * var(--u)); height: max(1.5px, calc(2 * var(--u))); background: var(--type); opacity: .6 }
+#sign .paper { position: absolute; left: 0; bottom: calc(64 * var(--u)); height: 0; pointer-events: none }
+#sign .name { position: absolute; width: max-content; line-height: 1; white-space: nowrap }
+
+#sign .desk { display: grid; grid-template-columns: 1fr auto; gap: calc(12 * var(--u)) calc(60 * var(--u)); padding: 0 var(--side) calc(34 * var(--u)) }
+#sign .how, #sign .tools { display: grid; gap: calc(8 * var(--u)); align-content: start }
+#sign .tools { justify-items: end }
+#sign .fine { font-size: var(--small); color: #b9cbb6 }
+#sign .type { display: flex; align-items: baseline; gap: .6em }
+#sign .type label { white-space: nowrap }
+#sign .type input { flex: 0 1 calc(250 * var(--u)); min-width: 0; min-height: 32px; padding: 0 .2em; border: 0; border-bottom: 2px solid currentColor; background: none; font-weight: 700; font-size: max(16px, 1em) }
+#sign .type input:focus { outline: 0; border-color: var(--head); box-shadow: 0 2px var(--head) }
+#sign fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 0 calc(24 * var(--u)) }
+#sign fieldset label { position: relative; cursor: pointer; padding: .3em 0 }
+#sign fieldset input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+#sign fieldset span { font-weight: 700; border-bottom: 3px solid transparent; padding-bottom: .1em }
+#sign fieldset input:checked + span { border-color: currentColor }
+#sign fieldset label:hover span { border-color: currentColor }
+#sign fieldset input:focus-visible + span { outline: 3px solid currentColor; outline-offset: 5px }
+#sign [value=chalk] + span { color: #f4f7ea }
+#sign [value=fountain] + span { color: #a9ccff }
+#sign [value=pencil] + span { color: #ccd0ce }
+#sign [value=marker] + span { color: #ffc814 }
+#sign [value=brush] + span { color: #ff8a66 }
+#sign .acts { display: flex; flex-wrap: wrap; gap: 0 calc(24 * var(--u)) }
+#sign .acts button { min-height: 32px }
+#sign [hidden] { display: none }
+
+#sign .go { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: calc(40 * var(--u)); background: var(--head); color: var(--ground); position: relative }
+#sign .star { padding: calc(22 * var(--u)) 0 calc(26 * var(--u)) var(--side); font: 400 calc(66 * var(--u))/1.05 var(--face); letter-spacing: -.015em; text-decoration-thickness: .06em; text-underline-offset: .13em }
+#sign .star:hover { text-decoration-thickness: .11em }
+#sign .go :focus-visible { outline-offset: -4px }
+#sign .why { max-width: 23em; font-weight: 600 }
+#sign .npm { padding-right: var(--side); white-space: nowrap }
+#sign .npm button { min-height: 44px; margin-left: .7em }
+
+#sign .credits { display: grid; grid-template-columns: auto minmax(0, 38em) auto; justify-content: space-between; gap: calc(40 * var(--u)); padding: calc(20 * var(--u)) var(--side) calc(24 * var(--u)); font-size: var(--small); color: #cfdcca }
+
+@media (max-aspect-ratio: 1/1) {
+  #sign h2 { padding-top: calc(26 * var(--u)); font-size: calc(74 * var(--u)); line-height: .93; white-space: normal; max-width: 6em }
+  #sign .pad { flex-basis: calc(150 * var(--u)) }
+  #sign .pad::before, #sign .paper { bottom: calc(34 * var(--u)) }
+  #sign .desk { grid-template-columns: 1fr; padding-bottom: calc(22 * var(--u)) }
+  #sign .type input { flex-basis: 220px }
+  #sign .tools { order: -1; justify-items: start; gap: 0 }
+  #sign fieldset, #sign .acts { gap: 0 calc(15 * var(--u)) }
+  #sign .acts button { min-height: 38px }
+  #sign .go { grid-template-columns: 1fr; padding: calc(16 * var(--u)) var(--side) calc(8 * var(--u)); row-gap: calc(8 * var(--u)) }
+  #sign .star { padding: 0; font-size: calc(40 * var(--u)) }
+  #sign .credits { grid-template-columns: 1fr; gap: calc(6 * var(--u)); padding-block: calc(16 * var(--u)) }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  #sign .tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center }
+  #sign .go { grid-template-columns: 1fr auto; column-gap: calc(12 * var(--u)) }
+  #sign .star { font-size: calc(34 * var(--u)); white-space: nowrap }
+  #sign .why { grid-row: 2; max-width: none }
+  #sign .npm { padding: 0 }
+}

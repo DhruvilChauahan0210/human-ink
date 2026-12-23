@@ -1,0 +1,71 @@
+/* A supper invitation, back from the customer with the corrections on it. */
+#marks { --ink: var(--paint); --ink-highlight: #e2fb12; font-family: var(--face) }
+#marks .top { display: flex; justify-content: space-between; align-items: baseline; gap: calc(40 * var(--u)); padding: calc(34 * var(--u)) var(--side) 0 }
+#marks h2 { font: 500 calc(40 * var(--u))/1.1 var(--face); letter-spacing: -.02em; }
+#marks h2 span { display: inline-block }
+#marks .top p { font: 500 var(--ui)/1.4 var(--voice); max-width: 44em }
+#marks [data-mark] { cursor: pointer; font: inherit; letter-spacing: inherit; line-height: inherit; touch-action: manipulation }
+#marks :focus-visible { outline: 2px solid var(--type); outline-offset: calc(10 * var(--u)) }
+
+#marks .proof {
+  position: relative; width: calc(1344 * var(--u)); margin: 0 auto; padding: calc(44 * var(--u)) 0 calc(56 * var(--u));
+  display: grid; grid-template: auto auto auto auto auto 1fr / 1fr auto 1fr; justify-items: center; text-align: center;
+}
+#marks .slug, #marks .host, #marks .supper, #marks .when { grid-column: 1 / -1 }
+#marks .slug { font-size: max(13px, calc(18 * var(--u))) }
+#marks .host { margin-top: calc(40 * var(--u)); font-size: calc(66 * var(--u)); line-height: 1.1; letter-spacing: -.02em }
+#marks .host button { margin-right: .56em }
+#marks .supper { margin-top: calc(20 * var(--u)); font: italic 300 calc(258 * var(--u))/1 var(--face); letter-spacing: -.055em; white-space: nowrap }
+#marks .when { margin-top: calc(38 * var(--u)); font-size: calc(76 * var(--u)); line-height: 1.1; letter-spacing: -.025em; white-space: nowrap }
+#marks .hour { margin-left: .42em }
+#marks .hand { color: var(--paint); letter-spacing: 0; line-height: 1 }
+#marks .when .hand { font-size: 1.12em; margin-left: .14em }
+
+#marks .table { grid-area: 5 / 2 / 7 / 3; position: relative; margin-top: calc(108 * var(--u)); display: flex; align-items: center; gap: calc(26 * var(--u)) }
+#marks .knife, #marks .fork svg { display: block; height: calc(300 * var(--u)); fill: var(--type) }
+#marks .spot { position: absolute; right: calc(100% + calc(36 * var(--u))); width: calc(20 * var(--u)); height: calc(300 * var(--u)) }
+#marks .plate { position: relative; width: calc(356 * var(--u)); height: calc(356 * var(--u)); display: grid; place-items: center }
+#marks .plate > svg:not(.human-ink) { position: absolute; inset: 0; width: 100%; fill: none; stroke: var(--type); stroke-width: 1 }
+#marks .plate button { position: relative; font-size: calc(23.5 * var(--u)); line-height: 1.5; letter-spacing: -.01em }
+#marks .plate button span { display: block }
+
+#marks .where { grid-area: 5 / 1; justify-self: start; text-align: left; margin-top: calc(150 * var(--u)); font-size: calc(36 * var(--u)); line-height: 1.2; letter-spacing: -.015em }
+#marks .dress { grid-area: 6 / 1; align-self: end; justify-self: start; text-align: left; font-size: calc(60 * var(--u)); line-height: 1.1; letter-spacing: -.025em }
+#marks .wear { display: block; font-size: calc(46 * var(--u)); margin-top: calc(26 * var(--u)) }
+#marks .reply { grid-area: 6 / 3; align-self: end; justify-self: end; text-align: right; font-size: calc(36 * var(--u)); line-height: 1.35; letter-spacing: -.015em }
+#marks .reply button { display: block }
+
+/* The code of the mark you chose, in reach while the proof is on screen. */
+#marks .code { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: calc(22 * var(--u)); min-height: calc(64 * var(--u)); padding: 8px var(--side); background: var(--type); color: var(--ground); font: 500 var(--ui)/1.4 var(--voice) }
+#marks .code :focus-visible { outline-color: currentColor; outline-offset: 4px }
+#marks .code .link { min-height: 44px }
+#marks .attr { margin-left: auto; font-size: var(--small) }
+#marks .attr[hidden] { display: none }
+
+@media (max-aspect-ratio: 1/1) {
+  #marks .top { display: block; padding-top: calc(36 * var(--u)) }
+  #marks h2 { font-size: calc(35 * var(--u)) }
+  #marks .top p { margin-top: calc(12 * var(--u)) }
+  #marks .proof { width: calc(350 * var(--u)); display: block; padding: calc(44 * var(--u)) 0 calc(48 * var(--u)) }
+  #marks .slug { font-size: max(13px, calc(14 * var(--u))) }
+  #marks .host { margin-top: calc(108 * var(--u)); font-size: calc(33.5 * var(--u)) }
+  #marks .supper { margin-top: calc(24 * var(--u)); font-size: calc(134 * var(--u)); line-height: 1 }
+  #marks .supper > span { display: block }
+  #marks .when { margin-top: calc(52 * var(--u)); font-size: calc(36 * var(--u)) }
+  #marks .hour { display: block; margin: calc(22 * var(--u)) 0 0; font-size: 1.25em }
+  #marks .table { margin-top: calc(100 * var(--u)); justify-content: center; gap: calc(9 * var(--u)) }
+  #marks .knife, #marks .fork svg { height: calc(190 * var(--u)) }
+  #marks .spot { right: auto; left: 0; width: calc(8 * var(--u)); height: calc(190 * var(--u)) }
+  #marks .plate { width: calc(244 * var(--u)); height: calc(244 * var(--u)) }
+  #marks .plate button { font-size: calc(17 * var(--u)) }
+  #marks :is(.where, .dress, .reply) { justify-self: auto }
+  #marks .where { margin-top: calc(84 * var(--u)); text-align: center; font-size: calc(27 * var(--u)) }
+  #marks .dress { margin-top: calc(44 * var(--u)); text-align: center; font-size: calc(44 * var(--u)) }
+  #marks .wear { font-size: calc(35 * var(--u)); margin-top: calc(20 * var(--u)) }
+  #marks .reply { margin-top: calc(44 * var(--u)); text-align: center; font-size: calc(27 * var(--u)) }
+  #marks .reply button { display: inline-block }
+  #marks .code { flex-wrap: wrap; justify-content: space-between; gap: 0 calc(14 * var(--u)) }
+  #marks .code > code { font-size: max(13px, calc(13 * var(--u))) }
+  #marks .attr { flex-basis: 100%; margin: 0 0 6px }
+  #marks .attr .pen { display: none }
+}

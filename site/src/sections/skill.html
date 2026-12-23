@@ -1,0 +1,61 @@
+<section id="skill" data-pen="marker" aria-labelledby="skill-title">
+  <header class="top">
+    <h2 id="skill-title"><span>Same page. <i>Same words.</i></span> <span>Three marks.</span></h2>
+    <p>Human Ink comes with a skill for Claude Code, Codex and other coding agents. It teaches them what to mark, what to leave alone, and when to stop.</p>
+  </header>
+
+  <div class="switch" role="group" aria-label="The example page">
+    <button type="button" data-show="before" aria-pressed="false">Before</button>
+    <button type="button" data-show="after" aria-pressed="true">After your agent has read it</button>
+  </div>
+
+  <div class="pair">
+    <figure class="before" aria-hidden="true">
+      <figcaption>Before</figcaption>
+    </figure>
+    <figure class="after">
+      <figcaption>After your agent has read it</figcaption>
+      <!-- An invented shop. Nothing in it is a real link, so nothing in it takes focus. -->
+      <div class="shop">
+        <div class="nav"><b data-m="brand">Mudlark Cycles</b><span data-m="repairs">Repairs</span><span>Bikes</span><span data-m="about">About</span><span>Contact</span></div>
+        <div class="intro">
+          <p class="big">Bike repairs you can <span data-m="rely">rely on</span></p>
+          <p class="lede">We service every kind of bike at our workshop on <span data-m="street">Canal Street</span>. Leave yours before ten and it will be <span data-m="promise">ready the next day</span>. No need to clean it first.</p>
+          <div class="act"><span class="book" data-m="book">Book a repair</span></div>
+        </div>
+        <div class="pic" data-m="pic">
+          <svg viewBox="-4 6 224 128" aria-hidden="true">
+            <path class="sp" d="M43 88V47M43 88l29-29M43 88h41M43 88l29 29M43 88v41M43 88l-29 29M43 88H2M43 88 14 59M173 88V47M173 88l29-29M173 88h41M173 88l29 29M173 88v41M173 88l-29 29M173 88h-41M173 88l-29-29"/>
+            <circle cx="43" cy="88" r="41"/><circle cx="173" cy="88" r="41"/>
+            <path d="M43 88 73 38 142 34M73 38 95 90 146 46M95 90H43M66 24 73 38M137 16 146 46 173 88"/>
+            <path d="M54 23h25M137 16h15c9 0 9 12 1 12"/><circle cx="95" cy="90" r="10"/><path d="m95 90 9 17m-6 1h13"/>
+          </svg>
+        </div>
+        <div class="offer">
+          <div>
+            <p class="name" data-m="full">Full service</p>
+            <p>Brakes, gears, both wheels and a wash. <span data-m="any">One price for any bike.</span></p>
+          </div>
+          <p class="price"><span data-m="price">£60</span></p>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <div class="foot">
+    <div class="why">
+      <h3>Why these three</h3>
+      <ol>
+        <li><button type="button" class="link" data-redraw="promise">Underline the promise.</button> Next day is the reason to choose this shop.</li>
+        <li><button type="button" class="link" data-redraw="book">Point at the booking.</button> A dirty bike is the excuse for putting it off.</li>
+        <li><button type="button" class="link" data-redraw="price">Circle the price.</button> It is what people came to find.</li>
+      </ol>
+      <p class="stop"><b>Then stop.</b> <span id="skill-verdict">Mark everything and you have marked nothing.</span> <button type="button" class="link" id="skill-more">Let it keep going</button></p>
+    </div>
+    <div class="get">
+      <div class="title"><h3>Give it to your agent</h3><a class="link" href="https://github.com/DhruvilChauahan0210/human-ink/blob/main/skills/human-ink/SKILL.md">Read the whole skill</a></div>
+      <div class="line"><code id="skill-cmd">npx skills add <span>DhruvilChauahan0210/human-ink</span></code><button type="button" class="solid" data-copy-from="#skill-cmd" aria-label="Copy the install command"><span data-label>Copy</span></button></div>
+      <div class="line"><div><p><b>Then ask:</b></p><p id="skill-ask">Use the human-ink skill on the landing page. Three marks at most, and show me every note you wrote.</p></div><button type="button" class="link" data-copy-from="#skill-ask" aria-label="Copy the prompt"><span data-label>Copy</span></button></div>
+    </div>
+  </div>
+</section>
