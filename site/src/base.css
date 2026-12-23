@@ -1,34 +1,44 @@
-:root{
-  --paper:#fff;--desk:#e9eceb;--type:#17191b;--soft:#5a6063;--line:#cfd5d4;
-  --ink:#de2d17;--ink-highlight:#ffe14d;--biro:#1c44c4;
-  --ink-font:"Nanum Pen Script","Segoe Print",cursive;
-  --sans:"Schibsted Grotesk Variable","Helvetica Neue",Arial,sans-serif;
-  --mono:"Spline Sans Mono",ui-monospace,Consolas,monospace;
-  --edge:clamp(20px,4.5vw,88px);--wide:1680px;
+/*
+ * One idea holds the page together: each pen has its own ground, ink and typeface, and
+ * the page walks through them. The five are the five sites of the opening screen.
+ * Our own voice (labels, buttons, small print) is always Hanken Grotesk; code is Spline Sans Mono.
+ */
+:root {
+  --voice: 'Hanken Grotesk Variable', Arial, sans-serif;
+  --mono: 'Spline Sans Mono', ui-monospace, Consolas, monospace;
+  /* A pixel of a 1440 x 900 screen (390 wide on a phone). */
+  --u: min(100vw / 1440, 100svh / 900);
+  --side: calc(48 * var(--u));
+  --ui: clamp(15px, calc(17 * var(--u)), 30px);
+  --small: max(13px, calc(15 * var(--u)));
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-section{scroll-margin-top:80px}
-body{margin:0;background:var(--paper);color:var(--type);font:400 18px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
-h1,h2,h3,p,pre{margin:0}
-h1,h2{font-weight:640;letter-spacing:-.035em;line-height:1;text-wrap:balance}
-h2{font-size:clamp(38px,5vw,84px)}
-a{color:inherit;text-underline-offset:.18em}
-button{font:inherit;color:inherit;cursor:pointer}
-code,pre{font-family:var(--mono)}
-:focus-visible{outline:3px solid var(--biro);outline-offset:3px;border-radius:3px}
-.wrap{width:100%;max-width:calc(var(--wide) + 2*var(--edge));margin-inline:auto;padding-inline:var(--edge)}
-.skip{position:absolute;left:12px;top:-60px;background:#fff;padding:8px 14px;z-index:50}.skip:focus{top:12px}
-.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:28px;height:64px;padding-inline:var(--edge);background:var(--paper)}
-.word{white-space:nowrap;font-weight:700;letter-spacing:-.03em;font-size:21px;text-decoration:none}
-.top nav{margin-left:auto;display:flex;gap:24px;font-size:16px}.top nav a{text-decoration:none}.top nav a:hover{text-decoration:underline}
-.switch{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;cursor:pointer;user-select:none;position:relative}
-.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.switch i{width:50px;height:28px;border-radius:28px;background:#a7afae;position:relative;transition:background .2s}
-.switch i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
-.switch input:checked+i{background:var(--ink)}.switch input:checked+i:after{transform:translateX(22px)}
-.switch input:focus-visible+i{outline:3px solid var(--biro);outline-offset:3px}
-.switch b{width:2em}
-@media(max-width:640px){.top{gap:14px;height:56px}.word{font-size:19px}.top nav{gap:14px}.top nav a:first-child{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@media(max-width:360px){.switch>span{display:none}.top nav{font-size:15px}}
+@media (max-aspect-ratio: 1/1) { :root { --u: min(100vw / 390, 100svh / 720); --side: calc(20 * var(--u)); --ui: clamp(15px, calc(15 * var(--u)), 30px) } }
+
+[data-pen='chalk'] { --ground: #0f3a2b; --type: #eaf2df; --head: #ffc9b0; --paint: #f4f7ea; --face: Caprasimo, Georgia, serif }
+[data-pen='fountain'] { --ground: #dfe9f6; --type: #182a63; --head: #182a63; --paint: #1c35ae; --face: 'Newsreader Variable', Georgia, serif }
+[data-pen='brush'] { --ground: #ff4a24; --type: #3a0716; --head: #ffe6ee; --paint: #3a0716; --face: Anton, Impact, sans-serif }
+[data-pen='pencil'] { --ground: #ccd0ce; --type: #22262a; --head: #22262a; --paint: #1d2023; --face: 'Familjen Grotesk Variable', Arial, sans-serif }
+[data-pen='marker'] { --ground: #ffc814; --type: #14120c; --head: #14120c; --paint: #d4001a; --face: 'Archivo Variable', Arial, sans-serif }
+[data-pen='highlighter'] { --ground: #fff; --type: #111; --head: #111; --paint: #e2fb12; --face: 'Hanken Grotesk Variable', Arial, sans-serif }
+
+*, ::before, ::after { box-sizing: border-box }
+* { margin: 0; padding: 0 }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth }
+body { background: #fff; color: #111; font: 500 var(--ui)/1.4 var(--voice); -webkit-font-smoothing: antialiased; overflow-x: clip }
+ul { list-style: none }
+button, input { font: inherit; color: inherit }
+button { background: none; border: 0; border-radius: 0; cursor: pointer }
+a { color: inherit }
+code, pre { font-family: var(--mono) }
+main > section { position: relative; background: var(--ground); color: var(--type) }
+/* Text links and quiet buttons. */
+.link { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em }
+.link:hover { text-decoration-thickness: 4px }
+/* The one solid button. */
+.solid { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.3em; font-weight: 700; text-decoration: none; background: var(--type); color: var(--ground) }
+.solid:hover { background: var(--paint); color: var(--ground) }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 50; background: #fff; color: #111; padding: 10px 16px }
+.skip:focus { top: 12px }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, ::before, ::after { transition: none !important; animation: none !important } }
