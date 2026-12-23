@@ -1,6 +1,6 @@
 {
   "name": "human-ink",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Hand-drawn circles, underlines, arrows and notes that draw themselves as you scroll. A small library and an agent skill that make AI-built websites look human.",
   "keywords": [
     "hand-drawn",
