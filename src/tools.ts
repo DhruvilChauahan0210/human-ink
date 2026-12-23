@@ -8,7 +8,7 @@
  *
  * Pure geometry, and one string of SVG per tool. No DOM.
  */
-import { drift, pen, resample, type Point, type Stroke } from './pen';
+import { drift, pen, random, resample, type Point, type Stroke } from './pen';
 
 export type PenTool = 'ink' | 'fountain' | 'pencil' | 'marker' | 'brush' | 'chalk';
 
@@ -32,17 +32,38 @@ export interface Tool {
 const FALLBACK = '"Segoe Print", "Bradley Hand", cursive';
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 
+/**
+ * Wet ink, for a filter: the whole stroke at `floor` strength, up to `more` stronger in soft patches
+ * a few stroke widths long, and `rim` stronger along its edges. Made from the finished shape, so
+ * nothing inside the stroke has an outline.
+ */
+const shade = (seed: number, w: number, patch: number, floor: number, more: number, rim = 0) =>
+  `<feTurbulence type="fractalNoise" baseFrequency="${(patch / clamp(w, 6, 60) / 2).toFixed(4)}" numOctaves="2" seed="${seed}" result="n"/>` +
+  `<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${more} ${floor - more * 0.25}" result="t"/>` +
+  (rim
+    ? `<feGaussianBlur in="SourceAlpha" stdDeviation="${clamp(w * 0.07, 0.6, 6).toFixed(2)}" result="b"/><feComposite in="t" in2="b" operator="arithmetic" k2="1" k3="${-rim}" k4="${rim * 0.9}" result="t"/>`
+    : '') +
+  '<feComposite in="SourceGraphic" in2="t" operator="in"/>';
+
 export const TOOLS: Record<Exclude<PenTool, 'ink'>, Tool> = {
-  fountain: { width: 1.7, color: '#1b2f8f', font: `"La Belle Aurore", ${FALLBACK}`, size: 1.1 },
+  fountain: {
+    width: 1.7, color: '#1b2f8f', font: `"La Belle Aurore", ${FALLBACK}`, size: 1.1,
+    // Ink dries darker where more of it stood: slow, soft patches, and never an edge.
+    grain: (seed, w) => shade(seed, w, 1.1, 0.84, 0.42),
+  },
   pencil: {
     width: 1.1, color: '#3b3d42', font: `"Long Cang", ${FALLBACK}`, size: 1.25,
-    // Fine tooth: the paper shows through wherever the lead skipped.
+    // The tooth of the paper lightens the lead, it never cuts it to dots.
     grain: (seed, w) =>
-      `<feTurbulence type="fractalNoise" baseFrequency="${w > 14 ? 0.55 : 0.78}" numOctaves="3" seed="${seed}" result="n"/>` +
-      `<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${w > 14 ? '-2.1 1.95' : '-3.600 2.720'}" result="t"/>` +
+      `<feTurbulence type="fractalNoise" baseFrequency="${w > 14 ? 0.7 : 0.8}" numOctaves="3" seed="${seed}" result="n"/>` +
+      `<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${w > 14 ? '-1.3 1.4' : '-2.6 2.15'}" result="t"/>` +
       '<feComposite in="SourceGraphic" in2="t" operator="in"/>',
   },
-  marker: { width: 2, color: '#15161a', font: `"Zhi Mang Xing", ${FALLBACK}`, size: 1.3, blend: 'multiply' },
+  marker: {
+    width: 2, color: '#15161a', font: `"Zhi Mang Xing", ${FALLBACK}`, size: 1.3, blend: 'multiply',
+    // A felt tip lays down evenly; a little more ink gathers along the rim.
+    grain: (seed, w) => shade(seed, w, 0.5, 0.86, 0.2, 0.16),
+  },
   brush: {
     width: 2.9, color: '#d8321a', font: `"Zhi Mang Xing", ${FALLBACK}`, size: 1.3,
     // The hairs leave a slightly torn edge.
@@ -104,14 +125,16 @@ function soften(v: number[], n: number): number[] {
 
 /** Lay `line` down with a tool. The strands are drawn together, each to the same share of its length. */
 export function lay(line: Point[], tool: Exclude<PenTool, 'ink'>, width: number, roughness: number, rnd: () => number): Strand[] {
+  // Every source of chance gets its own, so that a line still being drawn keeps the look it already has.
+  const own = () => random((rnd() * 2 ** 31) | 0);
   // The hand is the same whatever it holds: tremor from the plain pen, then the tool.
-  const hand = pen(line, { width: Math.max(3, width * 0.5), roughness }, rnd);
+  const hand = pen(line, { width: Math.max(3, width * 0.5), roughness }, own());
   const step = clamp(width * 0.12, 1.6, 3);
   const p = survey(resample(hand.points, step), clamp(Math.round((width * 0.28) / step), 3, 14));
   const { at, length, way } = p;
   const W = width / 2;
   const noise = (step: number) => {
-    const d = drift(rnd, step);
+    const d = drift(own(), step);
     return at.map((s) => d(s));
   };
   const from = (i: number, n: number) => clamp(at[i] / Math.max(1, Math.min(n, length * 0.3)));
@@ -126,49 +149,48 @@ export function lay(line: Point[], tool: Exclude<PenTool, 'ink'>, width: number,
       const down = Math.max(0, way[i][1]) ** 1.3;
       return W * (0.17 + 0.34 * across + 0.78 * down) * (1 + press[i] * 0.12) * (0.75 + 0.25 * from(i, width * 2)) * (0.3 + 0.7 * to(i, width * 9) ** 0.7);
     });
-    const smooth = soften(w, Math.max(2, Math.round(width / 5)));
-    const wet = noise(90);
-    return [
-      strand(p, () => 0, (i) => smooth[i], 0.9),
-      strand(p, () => 0, (i) => smooth[i] * clamp(0.5 + wet[i] * 0.55 + (1 - from(i, width * 5)) * 0.7) * 0.86, 0.45),
-    ];
+    // The nib opens and closes over a distance, never at a point.
+    const give = Math.max(2, Math.round((width * 0.55) / step));
+    const smooth = soften(soften(w, give), give);
+    return [strand(p, () => 0, (i) => smooth[i])];
   }
 
   if (tool == 'pencil') {
-    // The lead goes over nearly the same place a few times; every pass misses a little.
-    const press = noise(52);
-    // A broad line is shading: more passes of the same lead, side by side.
-    const n = clamp(Math.round(width * 1.1), 6, 34);
-    const lead = Math.max(W * 0.4, 0) * Math.min(1, 6.5 / n) + (n > 6 ? W * 0.05 : 0);
-    return Array.from({ length: n }, (_, k) => {
-      const wander = noise(70 + rnd() * 90);
-      const skip = noise(24 + rnd() * 40);
-      const side = ((k / (n - 1)) * 2 - 1) * W * (n > 6 ? 0.8 : 0.62);
-      const late = 8 + rnd() * width;
-      const early = 30 + rnd() * width;
+    // Graphite is laid in thin passes that run with the stroke: most of them near the middle, the
+    // outer ones faint and broken, so the edge is only ever the end of a few hairs.
+    const press = noise(64);
+    const n = clamp(Math.round(width * 3), 12, 90);
+    const lead = clamp((width / n) * 1.5, 0.4, 1.3);
+    return Array.from({ length: n }, () => {
+      const wander = noise(60 + rnd() * 140);
+      const skip = noise(8 + rnd() * 26);
+      // Two throws of the dice: the middle comes up most.
+      const side = (rnd() + rnd() - 1) * W * 0.98;
+      const out = Math.abs(side) / W;
+      const late = rnd() * width * (0.25 + out);
+      const early = rnd() * width * (0.5 + out * 1.5);
       return strand(
         p,
-        (i) => side + wander[i] * W * (n > 6 ? 0.2 : 0.34),
-        (i) => lead * (1 + press[i] * 0.3 + skip[i] * (n > 6 ? 0.8 : 0.4)) * from(i, late) ** 0.6 * (0.2 + 0.8 * to(i, early)),
-        n > 6 ? 0.55 : 0.62,
+        (i) => side + wander[i] * W * 0.18,
+        (i) => {
+          const s = at[i];
+          if (s < late || s > length - early) return 0;
+          return lead * clamp(0.72 - out * 0.3 + press[i] * 0.3 + skip[i] * 1.35, 0, 1.6) * clamp((s - late) / 6) * clamp((length - early - s) / 14);
+        },
+        0.62 - out * 0.22,
       );
     });
   }
 
   if (tool == 'marker') {
-    // A chisel tip: even body, a darker rim where the ink gathers, a blot where it lands and stops.
+    // A chisel tip: an even body that lands and lifts with worn corners.
     const press = noise(80);
-    const body = (i: number) => {
-      const worn = W * 0.75;
-      const d = Math.max(0, worn - Math.min(at[i], length - at[i]));
-      return W * (1 + press[i] * 0.05) - worn * 0.55 + Math.sqrt(worn * worn - d * d) * 0.55;
-    };
-    const dry = noise(120);
+    const worn = W * 0.75;
     return [
-      strand(p, () => 0, body, 0.88),
-      strand(p, (i) => body(i) - W * 0.13, (i) => W * 0.13 * from(i, W) * to(i, W), 0.4),
-      strand(p, (i) => -body(i) + W * 0.13, (i) => W * 0.13 * from(i, W) * to(i, W), 0.4),
-      strand(p, (i) => press[i] * W * 0.3, (i) => W * 0.34 * clamp(0.4 + dry[i]), 0.28),
+      strand(p, () => 0, (i) => {
+        const d = Math.max(0, worn - Math.min(at[i], length - at[i]));
+        return W * (0.78 + press[i] * 0.05 + 0.22 * Math.sqrt(1 - (d / worn) ** 2));
+      }),
     ];
   }
 
@@ -218,4 +240,17 @@ export function lay(line: Point[], tool: Exclude<PenTool, 'ink'>, width: number,
     );
   });
   return out;
+}
+
+/** How far the ink of `strands` reaches from their line: uncovering this much of it draws them all at once. */
+export function reach(strands: Strand[]): Stroke {
+  const [s] = strands;
+  const mid = s.points.map((_, i): Point => {
+    let [x, y] = [0, 0];
+    for (const q of strands) (x += q.points[i][0]), (y += q.points[i][1]);
+    return [x / strands.length, y / strands.length];
+  });
+  const at = survey(mid).at;
+  const half = mid.map((m, i) => 2 + Math.max(...strands.map((q) => Math.hypot(q.points[i][0] - m[0], q.points[i][1] - m[1]) + q.half[i])));
+  return { points: mid, at, length: at[at.length - 1] || 0, half, flat: false, opacity: 1 } as Strand;
 }

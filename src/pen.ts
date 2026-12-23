@@ -220,7 +220,7 @@ export function outline(s: Stroke, drawn = s.length): string {
       const [a, b, c] = [pts[i - 3], pts[i], pts[i + 3]];
       const [ux, uy, vx, vy] = [b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]];
       const h = half[i];
-      if (h > 1.2 && Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) * h > Math.hypot(ux, uy) * 0.8)
+      if (h > 1.2 && Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) * h > Math.hypot(ux, uy) * 0.45)
         nibs += `M${r(b[0] - h)} ${r(b[1])}a${r(h)} ${r(h)} 0 1 0 ${r(2 * h)} 0a${r(h)} ${r(h)} 0 1 0 ${r(-2 * h)} 0Z`;
     }
   const cap = (h: number, to: string) => `A${r(h)} ${r(h)} 0 0 0 ${to}`;

@@ -12,7 +12,7 @@
  * No DOM at import. On a server, or when the element is missing, every
  * function returns an `Ink` that does nothing.
  */
-import { lay, TOOLS, type PenTool } from './tools';
+import { lay, reach as cover, TOOLS, type PenTool } from './tools';
 import { drive, NOTHING, type DrawOptions, type Ink } from './drive';
 import {
   flatten, type Point,
@@ -113,6 +113,8 @@ function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
   const id = tool?.grain ? `human-ink-grain-${++filters}` : '';
   let strokes: Stroke[] = [];
   let paths: SVGPathElement[][] = [];
+  /** A tool's strands are laid once; the pen uncovers them, by growing a clip along the line. */
+  let clips: { path: SVGPathElement; group: Element; reach: Stroke; was: number }[] = [];
   const path = (more = '') => {
     const p = document.createElementNS(NS, 'path');
     p.setAttribute('data-ink-stroke', '');
@@ -135,23 +137,35 @@ function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
       const w = Math.max(1, ...next.flatMap((s) => s.half)) * 2;
       if (tool.grain && next.length)
         defs.innerHTML = `<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">${tool.grain((o.seed ?? 3) % 97, w)}</filter>`;
-      svg.replaceChildren(
-        defs,
-        ...paths.map((ps) => {
-          const g = document.createElementNS(NS, 'g');
-          if (tool.grain) g.setAttribute('filter', `url(#${id})`);
-          if (tool.blend && blend == 'multiply') g.style.mixBlendMode = tool.blend;
-          g.append(...ps);
-          return g;
-        }),
-      );
+      clips = [];
+      const groups = next.map((q, i) => {
+        const g = document.createElementNS(NS, 'g');
+        if (tool.grain) g.setAttribute('filter', `url(#${id})`);
+        if (tool.blend && blend == 'multiply') g.style.mixBlendMode = tool.blend;
+        g.append(...paths[i]);
+        const clip = document.createElementNS(NS, 'clipPath');
+        clip.id = `human-ink-clip-${++filters}`;
+        const shape = document.createElementNS(NS, 'path');
+        clip.append(shape);
+        defs.append(clip);
+        clips.push({ path: shape, group: g, reach: cover(q.strands!), was: 0 });
+        return g;
+      });
+      svg.replaceChildren(defs, ...groups);
     },
     paint(p: number) {
       const drawn = split(strokes.map((s) => s.length), p, flat ? 30 : 14);
       strokes.forEach((s, i) => {
-        const lines = s.strands ?? [s];
-        const share = s.length ? drawn[i] / s.length : 0;
-        paths[i].forEach((q, k) => q.setAttribute('d', outline(lines[k], s.strands ? lines[k].length * share : drawn[i])));
+        if (!s.strands) return paths[i][0].setAttribute('d', outline(s, drawn[i]));
+        const c = clips[i];
+        const share = s.length ? Math.min(1, drawn[i] / s.length) : 0;
+        if (share == c.was) return;
+        if (!share || !c.was) paths[i].forEach((q, k) => q.setAttribute('d', share ? outline(s.strands![k]) : ''));
+        if (share < 1) {
+          c.path.setAttribute('d', outline(c.reach, c.reach.length * share));
+          c.group.setAttribute('clip-path', `url(#${(c.path.parentNode as Element).id})`);
+        } else c.group.removeAttribute('clip-path');
+        c.was = share;
       });
     },
   };
