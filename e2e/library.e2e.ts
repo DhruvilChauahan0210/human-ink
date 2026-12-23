@@ -277,3 +277,24 @@ test('remove() leaves the DOM as it was', async ({ page }) => {
   });
   expect(left).toEqual({});
 });
+
+test.describe('inside a scrolling panel', () => {
+  for (const pageScrolls of [false, true]) {
+    test(pageScrolls ? 'the page scrolls too' : 'the page itself does not scroll', async ({ page }) => {
+      await open(page);
+      await page.evaluate((tall) => {
+        document.body.innerHTML = `<div id="panel" style="height:500px;overflow:auto;position:relative"><div style="height:1600px"></div><p style="font:32px sans-serif"><span id="deep">$12</span></p><div style="height:900px"></div></div>${tall ? '<div style="height:3000px"></div>' : ''}`;
+        document.body.style.margin = '0';
+        window.ink.a = window.hi.circle('#deep');
+      }, pageScrolls);
+      await page.waitForTimeout(300);
+      expect(await inkIn(page)).toBe(0);
+      await page.evaluate(() => {
+        const panel = document.querySelector('#panel')!;
+        panel.scrollTop = 1560;
+      });
+      await page.waitForTimeout(1500);
+      await finished(page);
+    });
+  }
+});
