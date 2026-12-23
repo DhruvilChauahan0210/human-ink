@@ -203,6 +203,35 @@ function origin(svg: Element): Local {
 const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize) || 16;
 
 /** The lines an element's text is set in, as the reader sees them. */
+/** A pen's own width beside type of this size: it keeps growing, slowly, for headlines a screen wide. */
+const penWidth = (size: number) => (size > 120 ? 9 + (size - 120) * 0.04 : Math.max(2, Math.min(9, size * 0.075)));
+
+const baselines = new Map<string, number>();
+let pad: CanvasRenderingContext2D | null | undefined;
+
+/** How far down its text box a font's baseline sits, 0 to 1. Four fifths, near enough, where it cannot be measured. */
+function baseline(el: Element): number {
+  const { fontStyle, fontWeight, fontFamily } = getComputedStyle(el);
+  const font = `${fontStyle} ${fontWeight} 100px ${fontFamily}`;
+  // A web font that is still loading measures as its fallback, so keep the answer only once fonts are in.
+  const known = baselines.get(font);
+  if (known) return known;
+  let at = 0.8;
+  try {
+    pad ??= document.createElement('canvas').getContext('2d');
+    if (pad) {
+      pad.font = font;
+      const m = pad.measureText('x');
+      const share = m.fontBoundingBoxAscent / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent);
+      if (share > 0.4 && share < 1) at = share;
+    }
+  } catch {
+    // No canvas here: the usual share will do.
+  }
+  if (document.fonts?.status == 'loaded') baselines.set(font, at);
+  return at;
+}
+
 function textLines(el: Element, local: Local): Line[] {
   const out: (Line & { y: number; h: number })[] = [];
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -213,11 +242,11 @@ function textLines(el: Element, local: Local): Line[] {
     if (!n.data.trim() || by.closest('.human-ink-note')) continue;
     range.selectNodeContents(n);
     const size = fontSize(by);
+    const share = baseline(by);
     for (const rect of Array.from(range.getClientRects?.() ?? [])) {
       const q = local(rect);
       if (q.w < 0.5) continue;
-      // The baseline is about four fifths down the text's box in every common face.
-      const base = q.y + q.h * 0.8;
+      const base = q.y + q.h * share;
       const same = out.find((l) => Math.abs(l.base - base) < Math.max(size, l.size) * 0.5);
       if (!same) {
         out.push({ x: q.x, w: q.w, y: q.y, h: q.h, base, size });
@@ -340,7 +369,7 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
       : type == 'bracket' ? [0.08, crowded ? 0.08 : 0.16]
       : [0, 0];
     // A fat pen stands farther off.
-    const fat = toolOf(o.pen) && !flat && type != 'underline' && type != 'strike' ? (Math.min(9, Math.max(2, size * 0.075)) * (toolOf(o.pen)!.width - 1)) / 2 : 0;
+    const fat = toolOf(o.pen) && !flat && type != 'underline' && type != 'strike' ? (penWidth(size) * (toolOf(o.pen)!.width - 1)) / 2 : 0;
     const pad: [number, number] = typeof o.padding == 'number' ? [o.padding, o.padding] : o.padding ?? [v * size + fat, h * size + fat];
     const shape: MarkShape = {
       pad, size, roughness,
@@ -362,7 +391,7 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
     ink.set(
       parts.flatMap(([l, b]) =>
         markLines(type, [l], b, shape, rnd).map((points) =>
-          ink.line(points, o.pen && !flat ? Math.min(9, Math.max(2, size * 0.075)) : o.width ?? (flat ? l.size * 0.86 : Math.min(7, Math.max(2, size * 0.075))), rnd),
+          ink.line(points, o.pen && !flat ? penWidth(size) : o.width ?? (flat ? l.size * 0.86 : Math.min(7, Math.max(2, size * 0.075))), rnd),
         ),
       ),
     );
