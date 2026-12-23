@@ -14,10 +14,10 @@ const BEAT = 120;
 const MARKS = 620;
 
 /** `tall`: the width on an upright screen, where every border is crossed going straight down, so all five must be as wide there. */
-const PENS: { pen: PenTool; width: number; tall: number; seed: number }[] = [
+const PENS: { pen: PenTool; width: number; tall: number; seed: number; tallSeed?: number }[] = [
   { pen: 'chalk', width: 29, tall: 40, seed: 4 },
   { pen: 'fountain', width: 38, tall: 33, seed: 4 },
-  { pen: 'brush', width: 44, tall: 29, seed: 9 },
+  { pen: 'brush', width: 44, tall: 29, seed: 9, tallSeed: 12 },
   { pen: 'pencil', width: 27, tall: 32, seed: 4 },
   { pen: 'marker', width: 29, tall: 26, seed: 4 },
 ];
@@ -66,10 +66,11 @@ function lay() {
   line = word({ W, H, u, tall: up });
   const k = up ? Math.min(u, H / 728) * 0.5 : u;
   parts = $$('#hero .ink').map((el, i) => {
-    const { pen, seed } = PENS[i];
+    const { pen } = PENS[i];
+    const seed = (up && PENS[i].tallSeed) || PENS[i].seed;
     const width = up ? PENS[i].tall : PENS[i].width;
     const reach = width * k * 11 + 60;
-    const cut = line.cut(i, up ? 0 : W * 0.05, reach, pen == 'brush' ? 40 * k : reach);
+    const cut = line.cut(i, up ? 0 : W * 0.05, reach, pen == 'brush' && !up ? 40 * k : reach);
     // No tremor of the pen's own: each piece would shake differently, and they must meet at the borders.
     return { from: cut.from, to: cut.to, at: -1, lay: () => sketch(el, cut.d, { pen, color: 'var(--paint)', seed, width: width * k, roughness: 0, draw: 'manual' }) };
   });
