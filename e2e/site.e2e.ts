@@ -100,3 +100,37 @@ test('every internal link has somewhere to go', async ({ page }) => {
   );
   expect(dead).toEqual([]);
 });
+
+test('a finger can swipe over the poster without marking it, and tap to mark', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.waitForSelector('html[data-ready]', { state: 'attached' });
+  await page.evaluate(() => scrollTo({ top: document.querySelector<HTMLElement>('#play')!.offsetTop, behavior: 'instant' }));
+  const box = (await page.locator('#play [data-w="0"]').boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const cdp = await context.newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at == null ? [] : [{ x, y: at }] });
+  const was = await page.evaluate(() => scrollY);
+  await send('touchStart', y);
+  for (let k = 1; k <= 12; k++) await send('touchMove', y - k * 12);
+  await send('touchEnd');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(was + 60);
+  expect(new URL(page.url()).hash).toBe('');
+  await page.locator('#play [data-w="0"]').tap();
+  await expect.poll(() => new URL(page.url()).hash).toContain('c0');
+  await context.close();
+});
+
+test('with the ink off, choosing a mark or a pen turns it on', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForSelector('html[data-ready]', { state: 'attached' });
+  const ink = page.locator('#ink-switch');
+  for (const pick of ['box', 'Pencil']) {
+    await ink.click();
+    await expect(ink).toHaveAttribute('aria-checked', 'false');
+    await page.locator('#play').getByRole('radio', { name: pick }).click();
+    await expect(ink).toHaveAttribute('aria-checked', 'true');
+  }
+});

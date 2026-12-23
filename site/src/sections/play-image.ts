@@ -59,7 +59,7 @@ export async function picture({ section, stage, face, size, words, line }: Shot)
   ctx.font = face.font(size);
   ctx.textAlign = 'left';
   if (SPACES) ctx.letterSpacing = face.spacing * size + 'px';
-  for (const t of words) ctx.fillText(t.text, t.x - at.left, t.y - at.top);
+  for (const t of words) ctx.fillText(t.text, t.x - at.left, Math.round((t.y - at.top) * k) / k);
   ctx.restore();
   await inks('.over');
 

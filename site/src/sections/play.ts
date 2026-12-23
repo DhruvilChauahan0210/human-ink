@@ -82,7 +82,10 @@ export async function init() {
       const row = document.createElement('div');
       row.className = 'row';
       row.dataset.of = `${r.from}-${r.to}`;
-      row.style.top = top + r.y - baseline(size, size) + 'px';
+      // On whole pixels, so that every browser, and the saved image, puts the letters on the same line.
+      const line = Math.round(size);
+      row.style.lineHeight = line + 'px';
+      row.style.top = Math.round(top + r.y - baseline(size, line)) + 'px';
       row.style[poster.dir == 'rtl' ? 'right' : 'left'] = r.x + 'px';
       for (let k = r.from; k <= r.to; k++) {
         if (k > r.from && words[k].space) row.append(' ');
@@ -208,7 +211,8 @@ export async function init() {
 
   // ── The reader's own hand ──────────────────────────────────────────────────
 
-  const wake = () => inkOn() || flip(true);
+  /** The switch says off a moment before the ink is gone: that counts as off. */
+  const wake = () => (inkOn() && $('#ink-switch').ariaChecked == 'true') || flip(true);
   const quote = (a: number, b: number) => words.slice(a, b + 1).map((w, i) => (i && w.space ? ' ' : '') + w.text).join('');
 
   function touch(from: number, to: number) {
@@ -293,7 +297,7 @@ export async function init() {
 
   /** As big as the words can go while they are typed; the browser breaks the lines. */
   function fit() {
-    const raw = own.textContent ?? '';
+    const raw = typed();
     stage.lang = tongue(raw);
     stage.classList.toggle('wide-script', !LATIN.test(raw));
     own.dir = RTL.test(/[\p{L}]/u.exec(raw)?.[0] ?? '') ? 'rtl' : 'ltr';
@@ -350,7 +354,7 @@ export async function init() {
   function done(back = false) {
     if (!writing) return;
     writing = false;
-    const next = clean(own.textContent ?? '') || FIRST;
+    const next = clean(typed()) || FIRST;
     own.hidden = true;
     own.removeAttribute('contenteditable');
     own.textContent = '';
@@ -369,8 +373,8 @@ export async function init() {
         mine = [{ from, to: from, type: type == 'strike' ? 'underline' : type }];
       }
       if (next == FIRST) mine = undefined;
-      last = marks()[0];
       text = next;
+      last = marks()[0];
     }
     build();
     lay();
@@ -378,22 +382,31 @@ export async function init() {
     if (back) edit.focus({ preventScroll: true });
   }
 
+  /** What is in the field, whichever way this browser keeps its line breaks. */
+  function typed(from: Node = own): string {
+    return Array.from(from.childNodes).map((n, i) =>
+      n.nodeName == 'BR' ? (n.nextSibling ? '\n' : '') : n.nodeType == 3 ? (n as Text).data : (i ? '\n' : '') + typed(n)).join('');
+  }
   const insert = (s: string) => document.execCommand('insertText', false, s);
   const left = () => {
     const s = getSelection();
-    return MOST - letters(own.textContent ?? '').length + letters(s?.toString() ?? '').length;
+    return MOST - letters(typed()).length + letters(s?.toString() ?? '').length;
   };
   own.addEventListener('beforeinput', (e) => {
     if (e.isComposing || !/^insert/.test(e.inputType)) return;
     if (/Paste|Drop/.test(e.inputType)) return;
     if (/LineBreak|Paragraph/.test(e.inputType)) {
-      if ((own.textContent ?? '').split('\n').length >= 5) e.preventDefault();
+      if ((typed()).split('\n').length >= 5) e.preventDefault();
     } else if (letters(e.data ?? '').length > left()) e.preventDefault();
   });
   own.addEventListener('paste', (e) => {
     e.preventDefault();
     const s = crop(plain(e.clipboardData?.getData('text/plain') ?? '').replace(/\n{2,}/g, '\n').replace(/^\n+|\n+$/g, ''), Math.max(0, left()));
-    if (s) insert(s);
+    s.split('\n').forEach((l, i) => {
+      if (i && typed().split('\n').length < 5) document.execCommand('insertLineBreak');
+      else if (i) insert(' ');
+      if (l) insert(l);
+    });
   });
   own.addEventListener('drop', (e) => e.preventDefault());
   own.addEventListener('input', () => {
@@ -543,6 +556,8 @@ export async function init() {
     root.scrollIntoView({ behavior: 'instant' });
   });
 
+  // Compared with the screen in Chromium and WebKit only, so Firefox does without.
+  save.hidden = 'mozInnerScreenX' in window;
   save.addEventListener('click', async () => {
     done();
     wake();
@@ -554,8 +569,13 @@ export async function init() {
       const c = await picture({
         section: root, stage, face: look, size: laid.size, line: 'human-ink.pages.dev',
         words: laid.rows.flatMap((r, i) => {
-          const row = $$('.row', poster)[i].getBoundingClientRect();
-          return spans.slice(r.from, r.to + 1).map((s, k) => ({ text: shown(look, words[r.from + k].text), x: s.getBoundingClientRect().left, y: row.top + baseline(laid.size, laid.size) }));
+          // The baseline as the browser rounded it: where an empty box stands on the line.
+          const foot = document.createElement('span');
+          foot.style.cssText = 'display:inline-block;width:0;height:0';
+          $$('.row', poster)[i].append(foot);
+          const y = foot.getBoundingClientRect().bottom;
+          foot.remove();
+          return spans.slice(r.from, r.to + 1).map((s, k) => ({ text: shown(look, words[r.from + k].text), x: s.getBoundingClientRect().left, y }));
         }),
       });
       await file(c, `${text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'poster'}.png`);
@@ -588,7 +608,7 @@ export async function init() {
     return b;
   }));
   radios(tools, (v) => void setPen(v as Name));
-  radios(kinds, (v) => setKind(v as Kind));
+  radios(kinds, (v) => (wake(), setKind(v as Kind)));
 
   const shared = read(location.hash);
   if (shared) root.scrollIntoView({ behavior: 'instant' });
