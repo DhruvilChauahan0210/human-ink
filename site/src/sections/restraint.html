@@ -1,0 +1,28 @@
+<section id="restraint" class="restraint">
+  <div class="wrap restraint-grid">
+    <div class="restraint-say">
+      <h2>How&nbsp;much ink?</h2>
+      <p class="restraint-intro">Three marks look like a person. Twelve look like a different person. Drag the pen and see.</p>
+      <div class="restraint-control">
+        <label class="restraint-label" for="restraint-range">Marks on the page</label>
+        <div class="restraint-slider">
+          <svg class="restraint-line" viewBox="0 0 600 14" preserveAspectRatio="none" aria-hidden="true"><path d="M1 7.6C38 5.2 71 6.1 118 6.6s96-1.9 151-.6 88 2.1 139 .7 97-2 190 .2l1 2.6c-62-1.2-120 .5-177 .9s-108-1.7-160-1.3-99 1.6-147 .9S42 9.600 2 10.800Z"/></svg>
+          <svg class="restraint-line restraint-inked" viewBox="0 0 600 14" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6.300C38 3.400 71 4.500 118 4.900s96-2.100 151-.7 88 2.300 139 .8 97-2.200 190 .2l1 4.800c-62-1.500-120 .6-177 1.100s-108-1.900-160-1.500-99 1.800-147 1S42 10.600 2 12Z"/></svg>
+          <input id="restraint-range" type="range" min="0" max="12" step="1" value="3" autocomplete="off" aria-valuetext="3 marks. Someone cares about this page.">
+          <svg class="restraint-pen" viewBox="0 0 90 120" aria-hidden="true"><path class="restraint-nib" d="M2 118 9 98l11 8Z"/><path fill="#fff" stroke="#17191b" stroke-width="2.500" stroke-linejoin="round" d="m9 98 7-17 20 15-16 10Z"/><path fill="#17191b" d="M16 81 69 8q5-6 12-1l5 4q6 5 2 12L36 96Z"/><path class="restraint-nib" d="m56 26 20 15 5-7-20-15Z"/></svg>
+        </div>
+      </div>
+      <output class="restraint-out" for="restraint-range" aria-live="off"><span class="restraint-count">3</span><span class="restraint-verdict">Someone cares about this page.</span></output>
+    </div>
+    <div class="restraint-sheet">
+      <div class="restraint-bar"><strong id="ri-shop">Darn &amp; Sons</strong><span>Mending</span><span id="ri-nav">Our story</span></div>
+      <h3>We fix what <span id="ri-moth">the moths</span> started.</h3>
+      <p class="restraint-body" id="ri-body">Post us the jumper you can't throw away. <span id="ri-match">We match the wool by eye</span>, darn the hole and send it back washed. Most mends take <span id="ri-weeks">three weeks</span>. Cardigans are welcome too.</p>
+      <div class="restraint-buy">
+        <span class="restraint-price"><b id="ri-price">£18</b></span>
+        <span class="restraint-button" id="ri-button">Book a mend</span>
+      </div>
+      <p class="restraint-small" id="ri-small">If we can't mend it, you don't pay.</p>
+    </div>
+  </div>
+</section>

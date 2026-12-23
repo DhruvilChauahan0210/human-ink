@@ -1,0 +1,82 @@
+.marks{padding-block:clamp(90px,11vw,190px) clamp(90px,10vw,170px)}
+.marks-top{display:grid;gap:24px clamp(24px,5vw,96px);align-items:end}
+.marks-setup{display:grid;max-width:30em;font-size:20px;line-height:1.45;color:var(--soft)}
+.marks-setup code{font-size:.86em;color:var(--type)}
+
+/* One switch for every code sample. Only the chosen pane is visible; all of
+   them keep their room, so changing language never moves the ink. */
+.marks-for,.marks-pane{grid-area:1/1;visibility:hidden}
+.marks:has([value=html]:checked) .marks-html,
+.marks:has([value=js]:checked) .marks-js,
+.marks:has([value=react]:checked) .marks-react{visibility:visible}
+.marks-bar{position:sticky;top:64px;z-index:20;margin-top:clamp(28px,3.4vw,56px);background:var(--paper)}
+.marks-pick{display:flex;align-items:center;gap:4px 26px;min-height:52px;line-height:1.5;border:0;margin-block:0;padding-block:0;font-size:17px}
+#marks-as{float:left;padding:0 0 4px;color:var(--soft)}
+.marks-pick label{position:relative;display:block;padding:10px 0;cursor:pointer}
+.marks-pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.marks-pick span{display:block;padding-bottom:1px;border-bottom:3px solid transparent;color:var(--soft)}
+.marks-pick label:hover span{color:var(--type)}
+.marks-pick input:checked+span{color:var(--type);font-weight:640;border-color:var(--type)}
+.marks-pick input:focus-visible+span{outline:3px solid var(--biro);outline-offset:4px;border-radius:3px}
+
+.marks-spec{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;padding-top:clamp(84px,11vw,190px)}
+.marks-say{font-weight:640;letter-spacing:-.04em;line-height:1.04;font-size:clamp(46px,8vw,140px)}
+.marks-aside{min-width:0;max-width:560px}
+.marks-aside h3{font-size:21px;font-weight:600;letter-spacing:-.015em;line-height:1.25;text-wrap:balance;margin-bottom:14px}
+.marks-code{display:grid;background:var(--desk);border-radius:3px}
+.marks-pane{min-width:0;padding:18px 20px 19px;overflow-x:auto;font-size:15px;line-height:1.6;color:var(--type);tab-size:2}
+.marks-k{color:#6a7276}
+.marks-s{color:#35518a}
+.marks-acts{display:flex;gap:22px;margin-top:6px;font-size:16px}
+.marks-acts button{padding:8px 0;border:0;background:none;color:var(--soft);text-decoration:underline;text-decoration-color:#a7afae;text-underline-offset:.24em}
+.marks-acts button:hover{color:var(--type);text-decoration-color:currentColor}
+[data-ink-off] .marks [data-again]{visibility:hidden}
+
+/* Each specimen is set in its own way. */
+/* A circle, a box and a bracket need air beside the words they go round. */
+#price{display:inline-block;margin-inline:.5em}
+#date{display:inline-block;margin-inline:.3em .36em}
+#aside{display:inline-block;margin-inline:.55em .6em}
+#price,#promise,#ask,.marks-is-circle .marks-line,#same-day,.marks-is-small .marks-say span{white-space:nowrap}
+.marks-is-highlight .marks-say{font-size:clamp(33px,4vw,68px);line-height:1.22;letter-spacing:-.03em;font-weight:560;text-wrap:pretty}
+.marks-is-arrow .marks-say{font-size:clamp(46px,6.4vw,112px)}
+.marks-target{margin-top:112px}
+.marks-button{padding:17px 26px 18px;border:0;border-radius:6px;background:var(--type);color:#fff;font-size:18px}
+.marks-button:hover{background:#000}
+.marks-is-note .marks-say{font-size:clamp(46px,7vw,124px)}
+.marks-is-small .marks-say{font-size:clamp(32px,3.4vw,56px);line-height:1.62;letter-spacing:-.03em;font-weight:560}
+
+@media(min-width:960px){
+  .marks-top{grid-template-columns:minmax(0,1fr) minmax(0,26em)}
+  .marks-spec{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,1.8vw,32px);row-gap:0}
+  .marks-is-underline .marks-aside{margin-top:30px}
+  .marks-aside{max-width:none}
+  /* The code sits in the space the second line leaves. */
+  .marks-is-circle .marks-say{grid-area:1/1/2/13}
+  .marks-is-circle .marks-aside{grid-area:2/8/3/13;margin-top:20px}
+  .marks-is-underline .marks-say{grid-area:1/1/2/13;text-align:right}
+  .marks-line{display:block}
+  .marks-is-underline .marks-aside{grid-area:2/1/3/6}
+  .marks-is-highlight .marks-say{grid-area:1/1/2/8}
+  .marks-is-highlight .marks-aside{grid-area:1/9/2/13;align-self:end}
+  .marks-is-arrow .marks-say{grid-area:1/1/2/10}
+  .marks-is-arrow .marks-aside{grid-area:2/1/3/7;margin-top:56px}
+  .marks-target{grid-area:2/9/3/13;justify-self:end;align-self:end;margin:0 0 44px}
+  .marks-is-note .marks-say{grid-area:1/3/2/13}
+  .marks-is-note .marks-aside{grid-area:2/3/3/9;margin-top:52px}
+  .marks-is-small .marks-say{grid-area:1/1/2/8}
+  .marks-is-small .marks-aside{grid-area:1/8/2/13;margin-left:-28px;align-self:end}
+}
+@media(max-width:1300px){
+  .marks-pane{white-space:pre-wrap}
+  .marks-s{white-space:nowrap}
+}
+@media(max-width:640px){
+  .marks-is-circle .marks-say{line-height:1.3}
+  .marks-bar{top:56px}
+  .marks-pick{gap:18px;font-size:16px}
+  #marks-as{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .marks-pane{font-size:14px;padding-inline:16px}
+  /* The note goes under the words here: this is its room. */
+  .marks-is-note .marks-say{padding-bottom:172px}
+}

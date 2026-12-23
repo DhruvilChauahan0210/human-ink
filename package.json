@@ -1,0 +1,107 @@
+{
+  "name": "human-ink",
+  "version": "0.1.0",
+  "description": "Hand-drawn circles, underlines, arrows and notes that draw themselves as you scroll. A small library and an agent skill that make AI-built websites look human.",
+  "keywords": [
+    "hand-drawn",
+    "annotation",
+    "arrow",
+    "handwriting",
+    "highlight",
+    "underline",
+    "scroll-animation",
+    "rough-notation",
+    "sketch",
+    "ink",
+    "pen",
+    "svg",
+    "react",
+    "agent-skill",
+    "claude-skill",
+    "ai-slop"
+  ],
+  "homepage": "https://human-ink.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DhruvilChauahan0210/human-ink.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DhruvilChauahan0210/human-ink/issues"
+  },
+  "license": "MIT",
+  "author": "Dhruvil Chauhan",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./hand.css": "./dist/hand.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/copy-font.mjs",
+    "dev": "vite site --port 3240 --strictPort",
+    "build:site": "vite build site",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "svg-scroll-draw": "^2.35.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/nanum-pen-script": "^5.3.1",
+    "@fontsource/spline-sans-mono": "^5.3.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

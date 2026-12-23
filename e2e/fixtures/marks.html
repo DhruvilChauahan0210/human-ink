@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marks</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; font: 18px/1.5 Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 0; }
+  h1 { font-size: 44px; margin: 0; }
+  .gap { height: 1100px; }
+  .row { display: flex; justify-content: space-between; padding: 40px 60px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A page with <span id="first">one word</span> marked</h1>
+  <div id="spacer"></div>
+  <div class="gap"></div>
+  <p>It costs <b id="price">twelve dollars</b> a month, for as long as you keep using it and not a day longer.</p>
+  <div class="gap" style="height:400px"></div>
+  <div class="row"><span id="from">here</span><span id="to">there</span></div>
+  <div class="gap" style="height:400px"></div>
+  <p style="padding-left:20px"><button id="buy" type="button">Buy it now</button></p>
+  <div class="gap"></div>
+  <p style="margin:0">The very <span id="foot">last words</span></p>
+</main>
+<script type="module" src="./marks.ts"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+.hero{height:320vh;--bar:64px}
+.hero-stage{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));display:flex;align-items:center;justify-content:space-between;gap:36px;padding-inline:var(--edge);max-width:2360px;margin-inline:auto}
+.hero-text{flex:1 1 0;min-width:0;position:relative;z-index:2;container-type:inline-size}
+.hero h1{font-size:min(5.150vw,10.500svh);line-height:.96;letter-spacing:-.045em;text-wrap:wrap}
+.hero-nb{white-space:nowrap}
+/* The word is lettered in ink, and typed underneath for screen readers and for ink off. */
+.hero-human{display:block;position:relative;height:2.650em}
+.hero-typed{opacity:0}
+[data-ink-off] .hero-typed{opacity:1;transition:opacity .2s .3s}
+.hero-lettering{position:absolute;left:max(-.1em,100cqw + 36px + 5vw - 8.8em);top:-.02em;width:min(100cqw + 36px + 13.500vw,8.8em);pointer-events:none;color:var(--ink)}
+.hero-lettering svg{display:block;width:100%;height:auto;overflow:visible}
+.hero-sub{font-size:clamp(18px,1.450vw,30px);line-height:1.4;max-width:25em;text-wrap:pretty}
+.hero-get{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:clamp(20px,3.200svh,40px);font-size:clamp(17px,1.150vw,23px)}
+.hero-get>a{font-weight:600}
+.hero-install{display:flex;align-items:center;border:2px solid var(--type);border-radius:6px;background:var(--paper)}
+.hero-install code{padding:.6em .5em .6em .9em;font-size:.94em;white-space:nowrap}
+.hero-install button{border:0;background:none;padding:.6em .9em;font-weight:640;min-width:5em;text-align:right}
+.hero-install button:hover{text-decoration:underline;text-underline-offset:.2em}
+.hero-track{flex:none}
+.hero-hand{width:max-content;visibility:hidden;font-family:var(--ink-font);color:var(--ink);font-weight:400;letter-spacing:0;line-height:1;white-space:nowrap;position:absolute;z-index:2}
+.hero-ready .hero-hand{visibility:visible}
+
+@media(max-width:1000px){
+  .hero{height:auto;--bar:64px}
+  .hero-stage{position:static;height:auto;display:block;padding-top:28px}
+  .hero-text{margin-bottom:36px}
+  .hero h1{font-size:clamp(46px,13.600vw,100px)}
+  .hero-lettering{left:-.1em;width:min(100cqw,8em)}
+  .hero-human{height:2.1em}
+  .hero-track{height:300vh}
+}
+@media(max-width:640px){.hero{--bar:56px}}
+@media(prefers-reduced-motion:reduce){
+  .hero,.hero-track{height:auto}
+  .hero-stage{position:static;height:auto;min-height:calc(100svh - var(--bar));padding-block:28px}
+}

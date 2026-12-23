@@ -1,0 +1,13 @@
+.footer{background:var(--ink);color:#fff;padding-block:clamp(80px,8vw,150px) clamp(32px,3vw,56px);overflow:clip}
+.footer :focus-visible{outline-color:#fff}
+.footer-sign{position:relative;white-space:nowrap}
+.footer-hand{display:block;width:fit-content;font:400 clamp(60px,16.400vw,330px)/.8 var(--ink-font);transform:rotate(-3deg);transform-origin:0 100%}
+.footer-hand>span{display:block}
+.footer-plain{position:absolute;left:0;bottom:.1em;opacity:0;font-size:clamp(44px,12vw,230px);font-weight:640;letter-spacing:-.045em;line-height:1}
+[data-ink-off] .footer-hand{visibility:hidden}
+[data-ink-off] .footer-plain{opacity:1}
+.footer-foot{display:grid;grid-template-columns:1fr auto minmax(0,23em);gap:20px clamp(32px,5vw,96px);align-items:end;margin-top:clamp(90px,9vw,170px);font-size:17px}
+.footer-links{display:flex;gap:28px;font-size:clamp(26px,2.200vw,36px);font-weight:640;letter-spacing:-.025em;line-height:1.100}
+.footer a{text-decoration-thickness:2px}.footer a:hover{text-decoration-thickness:4px}
+@media(max-width:1000px){.footer-foot{grid-template-columns:1fr;justify-items:start}}
+@media(max-width:700px){.footer-sign{white-space:normal}.footer-hand{font-size:26.5vw}.footer-plain{font-size:19vw}}
