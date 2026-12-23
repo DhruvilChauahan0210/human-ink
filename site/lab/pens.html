@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><title>pens</title><style>body{margin:0;font:600 54px/1.2 "Schibsted Grotesk Variable",Arial;color:#17191b}.r{position:relative;padding:34px 60px;display:grid;grid-template-columns:330px 420px 300px 1fr;align-items:center;height:84px;gap:20px}.s{height:90px}small{font:14px Arial;display:block}</style>
+<body><script type=module>
+import '@fontsource-variable/schibsted-grotesk';import '@fontsource/la-belle-aurore/latin-400.css';import '@fontsource/long-cang/latin-400.css';import '@fontsource/zhi-mang-xing/latin-400.css';
+import {mark,note,sketch,cross} from 'human-ink';
+await Promise.all(['"Schibsted Grotesk Variable"','"La Belle Aurore"','"Long Cang"','"Zhi Mang Xing"'].map(f=>document.fonts.load('30px '+f)));
+const bg={chalk:'#1f3b33;color:#fff',brush:'#f2f0ea',marker:'#fff',fountain:'#fff',pencil:'#fff',ink:'#fff'};
+for(const pen of ['ink','fountain','pencil','marker','brush','chalk']){const r=document.createElement('div');r.className='r';r.style.cssText='background:'+bg[pen];r.innerHTML=`<div><small>${pen}</small><span class=a>Tonight</span></div><div><span class=b>by the window</span></div><div><span class=c>$12</span></div><div class=s></div>`;document.body.append(r);
+const q=s=>r.querySelector(s),o={pen,draw:'manual'};const all=[mark(q('.a'),'circle',o),mark(q('.b'),'underline',o),mark(q('.c'),'box',o),note(q('.c'),'ask for Mina',{...o,side:'right'}),sketch(q('.s'),'M150 60C200 0 260 10 250 50C240 90 200 80 220 50C250 10 330 0 420 40',{...o,width:pen=="brush"?18:pen=='chalk'?13:pen=='marker'?16:6})];all.forEach(i=>i.seek(1))}
+</script>

@@ -12,18 +12,26 @@
  * No DOM at import. On a server, or when the element is missing, every
  * function returns an `Ink` that does nothing.
  */
+import { lay, TOOLS, type PenTool } from './tools';
 import { drive, NOTHING, type DrawOptions, type Ink } from './drive';
 import {
+  flatten, type Point,
   arrowLines, letters, loopShape, markLines, outline, pen, random, split,
   type ArrowShape, type Box, type Line, type MarkShape, type MarkType, type Side, type Stroke,
 } from './pen';
 
 export { setInk, isInkOn, type DrawMode, type DrawOptions, type Ink } from './drive';
 export type { ArrowShape, MarkType, Side } from './pen';
+export type { PenTool } from './tools';
 
 export type Target = string | Element | null | undefined;
 
 export interface PenLook {
+  /**
+   * What the hand is holding: `ink` (default), `fountain`, `pencil`, `marker`, `brush` or `chalk`.
+   * It sets the line, its texture, a colour and the handwriting of a note; each can still be given.
+   */
+  pen?: PenTool;
   /** Any CSS colour. Default `var(--ink, #e0321c)`; a highlight's is `var(--ink-highlight, #ffe14d)`. */
   color?: string;
   /** Ink width in pixels. Default: from the size of the text. */
@@ -75,6 +83,10 @@ const NS = 'http://www.w3.org/2000/svg';
 const RED = 'var(--ink, #e0321c)';
 const FONT = 'var(--ink-font, "Human Ink Hand", "Segoe Print", "Bradley Hand", "Chalkboard SE", cursive)';
 
+const toolOf = (p?: PenTool) => (p && p != 'ink' ? TOOLS[p] : undefined);
+const handOf = (p?: PenTool) => (toolOf(p) ? `var(--ink-font, ${toolOf(p)!.font})` : FONT);
+const toolColor = (p?: PenTool) => (toolOf(p) ? `var(--ink, ${toolOf(p)!.color})` : RED);
+
 const find = (t: Target): HTMLElement | null =>
   typeof document == 'undefined' || !t ? null : ((typeof t == 'string' ? document.querySelector(t) : t) as HTMLElement | null);
 
@@ -94,23 +106,53 @@ function layer(z = ''): SVGSVGElement {
 }
 
 /** Strokes on an svg: `set` puts new ones there, `paint` draws them up to `p`. */
-function sheet(svg: SVGSVGElement, color: string, flat = false, blend = 'normal') {
+let filters = 0;
+function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
+  const tool = !flat && o.pen && o.pen != 'ink' ? TOOLS[o.pen] : undefined;
+  const color = o.color ?? (flat ? 'var(--ink-highlight, #ffe14d)' : tool ? `var(--ink, ${tool.color})` : RED);
+  const id = tool?.grain ? `human-ink-grain-${++filters}` : '';
   let strokes: Stroke[] = [];
-  let paths: SVGPathElement[] = [];
+  let paths: SVGPathElement[][] = [];
+  const path = (more = '') => {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('data-ink-stroke', '');
+    p.style.cssText = `fill:${color};stroke:none;${more}`;
+    return p;
+  };
   return {
+    /** The plain pen's width, as this tool's; and a line laid down with it. */
+    line(points: Point[], width: number, rnd: () => number): Stroke {
+      const roughness = o.roughness ?? 1;
+      if (!tool) return pen(points, { width, roughness, flat }, rnd);
+      const w = o.width ?? width * tool.width;
+      return { ...pen(points, { width: w, roughness: 0 }, rnd), strands: lay(points, o.pen as Exclude<PenTool, 'ink'>, w, roughness, rnd) };
+    },
     set(next: Stroke[]) {
       strokes = next;
-      paths = next.map(() => {
-        const p = document.createElementNS(NS, 'path');
-        p.setAttribute('data-ink-stroke', '');
-        p.style.cssText = `fill:${color};stroke:none;mix-blend-mode:${blend}`;
-        return p;
-      });
-      svg.replaceChildren(...paths);
+      paths = next.map((s) => (s.strands ? s.strands.map((q) => path(`opacity:${q.opacity}`)) : [path(`mix-blend-mode:${blend}`)]));
+      if (!tool) return svg.replaceChildren(...paths.flat());
+      const defs = document.createElementNS(NS, 'defs');
+      const w = Math.max(1, ...next.flatMap((s) => s.half)) * 2;
+      if (tool.grain && next.length)
+        defs.innerHTML = `<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">${tool.grain((o.seed ?? 3) % 97, w)}</filter>`;
+      svg.replaceChildren(
+        defs,
+        ...paths.map((ps) => {
+          const g = document.createElementNS(NS, 'g');
+          if (tool.grain) g.setAttribute('filter', `url(#${id})`);
+          if (tool.blend && blend == 'multiply') g.style.mixBlendMode = tool.blend;
+          g.append(...ps);
+          return g;
+        }),
+      );
     },
     paint(p: number) {
       const drawn = split(strokes.map((s) => s.length), p, flat ? 30 : 14);
-      paths.forEach((path, i) => path.setAttribute('d', outline(strokes[i], drawn[i])));
+      strokes.forEach((s, i) => {
+        const lines = s.strands ?? [s];
+        const share = s.length ? drawn[i] / s.length : 0;
+        paths[i].forEach((q, k) => q.setAttribute('d', outline(lines[k], s.strands ? lines[k].length * share : drawn[i])));
+      });
     },
   };
 }
@@ -278,7 +320,7 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
   const svg = layer();
   outer(el).insertAdjacentElement(flat ? 'beforebegin' : 'afterend', svg);
   const unlift = flat ? lift(el) : undefined;
-  const ink = sheet(svg, o.color ?? (flat ? 'var(--ink-highlight, #ffe14d)' : RED), flat, flat && !lightText(el) ? 'multiply' : undefined);
+  const ink = sheet(svg, o, flat, (flat || o.pen == 'marker') && !lightText(el) ? 'multiply' : undefined);
 
   let was = '';
   const place = (): boolean => {
@@ -297,7 +339,9 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
       : type == 'box' ? [0.16, crowded ? 0.18 : 0.3]
       : type == 'bracket' ? [0.08, crowded ? 0.08 : 0.16]
       : [0, 0];
-    const pad: [number, number] = typeof o.padding == 'number' ? [o.padding, o.padding] : o.padding ?? [v * size, h * size];
+    // A fat pen stands farther off.
+    const fat = toolOf(o.pen) && !flat && type != 'underline' && type != 'strike' ? (Math.min(9, Math.max(2, size * 0.075)) * (toolOf(o.pen)!.width - 1)) / 2 : 0;
+    const pad: [number, number] = typeof o.padding == 'number' ? [o.padding, o.padding] : o.padding ?? [v * size + fat, h * size + fat];
     const shape: MarkShape = {
       pad, size, roughness,
       passes: Math.max(1, Math.round(o.passes ?? 1)),
@@ -318,7 +362,7 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
     ink.set(
       parts.flatMap(([l, b]) =>
         markLines(type, [l], b, shape, rnd).map((points) =>
-          pen(points, { width: o.width ?? (flat ? l.size * 0.86 : Math.min(7, Math.max(2, size * 0.075))), roughness, flat }, rnd),
+          ink.line(points, o.pen && !flat ? Math.min(9, Math.max(2, size * 0.075)) : o.width ?? (flat ? l.size * 0.86 : Math.min(7, Math.max(2, size * 0.075))), rnd),
         ),
       ),
     );
@@ -355,9 +399,8 @@ function around(a: Element, b: Element): Element {
 
 /** An arrow that knows its ends but not when to draw: shared by arrow() and note(). */
 function shaft(from: Element, to: Element, svg: SVGSVGElement, o: ArrowOptions) {
-  const ink = sheet(svg, o.color ?? RED);
+  const ink = sheet(svg, o);
   const seed = o.seed ?? hash('arrow' + from.textContent + to.textContent);
-  const roughness = o.roughness ?? 1;
   let was = '';
   return {
     paint: ink.paint,
@@ -374,7 +417,7 @@ function shaft(from: Element, to: Element, svg: SVGSVGElement, o: ArrowOptions) 
         return true;
       }
       const rnd = random(seed);
-      ink.set(arrowLines(a, b, o, rnd).map((l) => pen(l, { width: o.width ?? 2.6, roughness }, rnd)));
+      ink.set(arrowLines(a, b, o, rnd).map((l) => ink.line(l, o.pen == 'ink' || !o.pen ? o.width ?? 2.6 : o.pen == 'fountain' || o.pen == 'pencil' ? 2.6 : 1.9, rnd)));
       return true;
     },
   };
@@ -393,6 +436,39 @@ export function arrow(from: Target, to: Target, o: ArrowOptions = {}): Ink {
     unfollow();
     svg.remove();
     tidy(b);
+  });
+  return d;
+}
+
+// ── Any line ─────────────────────────────────────────────────────────────────
+
+export interface SketchOptions extends PenLook, DrawOptions {
+  /** The box the path was drawn in. It is scaled to the element's width. Default: pixels from the element's corner. */
+  viewBox?: [width: number, height: number];
+}
+
+/** Draw your own lines over an element: path data made of `M` and `C`, one per stroke, in the order the hand makes them. */
+export function sketch(target: Target, strokes: string | string[], o: SketchOptions = {}): Ink {
+  const el = find(target);
+  if (!el) return NOTHING;
+  const svg = layer();
+  if (getComputedStyle(el).position == 'static') el.style.position = 'relative';
+  el.append(svg);
+  const ink = sheet(svg, o);
+  let was = '';
+  const place = (): boolean => {
+    const k = o.viewBox ? el.clientWidth / o.viewBox[0] : 1;
+    if (String(k) == was) return false;
+    was = String(k);
+    const rnd = random(o.seed ?? 5);
+    ink.set(([] as string[]).concat(strokes).map((d) => ink.line(flatten(d).map(([x, y]): Point => [x * k, y * k]), o.width ?? 4, rnd)));
+    return true;
+  };
+  place();
+  const unfollow = follow([el], () => place() && d.repaint());
+  const d = drive(el, o, ink.paint, () => {
+    unfollow();
+    svg.remove();
   });
   return d;
 }
@@ -440,7 +516,7 @@ export function write(target: Target, o: Pick<NoteOptions, keyof PenLook | 'font
   if (!el) return NOTHING;
   const before = el.getAttribute('style');
   el.style.whiteSpace = 'normal';
-  el.style.fontFamily = o.font ?? FONT;
+  el.style.fontFamily = o.font ?? handOf(o.pen);
   if (o.color) el.style.color = o.color;
   if (o.size) el.style.fontSize = o.size + 'px';
   const l = script(el);
@@ -469,11 +545,11 @@ export function note(target: Target, text: string, o: NoteOptions = {}): Ink {
   if (o.decorative) n.setAttribute('aria-hidden', 'true');
   else n.setAttribute('role', 'note');
   const tilt = o.tilt ?? -4 + rnd() * 5;
-  const size = o.size ?? Math.min(44, Math.max(26, fontSize(el) * 0.4));
+  const size = o.size ?? Math.min(44, Math.max(26, fontSize(el) * 0.4)) * (toolOf(o.pen)?.size ?? 1);
   n.style.cssText =
     `position:absolute;top:0;left:0;margin:0;width:max-content;max-width:${o.maxWidth ?? 220}px;pointer-events:none;white-space:normal;` +
-    `font:400 ${size}px/1.05 sans-serif;letter-spacing:0;text-transform:none;text-align:left;color:${o.color ?? RED};z-index:1`;
-  n.style.fontFamily = o.font ?? FONT;
+    `font:400 ${size}px/1.05 sans-serif;letter-spacing:0;text-transform:none;text-align:left;color:${o.color ?? toolColor(o.pen)};z-index:1`;
+  n.style.fontFamily = o.font ?? handOf(o.pen);
   n.textContent = text;
   // Beside the text, but not inside a heading, link or button: the note is not part of its name.
   let host = outer(el).parentElement!;

@@ -24,6 +24,8 @@ export interface Stroke {
   half: number[];
   /** A marker: flat ends, no pressure. */
   flat: boolean;
+  /** What another tool than the plain pen leaves of it: painted in its place (./tools). */
+  strands?: (Stroke & { opacity: number })[];
 }
 
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
@@ -41,7 +43,7 @@ export function random(seed: number): () => number {
 }
 
 /** Smooth noise in [-1, 1] along a line, one new value every `step` pixels. */
-function drift(rnd: () => number, step: number): (s: number) => number {
+export function drift(rnd: () => number, step: number): (s: number) => number {
   const v: number[] = [];
   return (s) => {
     const i = Math.floor(s / step);
@@ -61,6 +63,26 @@ export function cubic(a: Point, b: Point, c: Point, d: Point, step = 3): Point[]
     const mix = (k: 0 | 1) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k];
     return [mix(0), mix(1)] as Point;
   });
+}
+
+/** The same line with a point every `step` pixels. */
+export function resample(line: Point[], step: number): Point[] {
+  const out: Point[] = [line[0]];
+  let left = step;
+  for (let i = 1; i < line.length; i++) {
+    let a = line[i - 1];
+    const b = line[i];
+    let d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    while (d >= left) {
+      a = [a[0] + ((b[0] - a[0]) * left) / d, a[1] + ((b[1] - a[1]) * left) / d];
+      out.push(a);
+      d -= left;
+      left = step;
+    }
+    left -= d;
+  }
+  if (left < step * 0.98) out.push(line[line.length - 1]);
+  return out;
 }
 
 /** Path data made of `M` and `C` as points. */
