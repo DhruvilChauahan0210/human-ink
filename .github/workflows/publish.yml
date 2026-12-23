@@ -1,0 +1,104 @@
+name: Publish
+
+# Runs on every push or merge to main.
+#
+# Site: builds and deploys to Cloudflare Pages (human-ink.pages.dev). Needs the
+#   secret CLOUDFLARE_API_TOKEN (permission: Account > Cloudflare Pages > Edit)
+#   and the variable CLOUDFLARE_ACCOUNT_ID.
+# npm: publishes only when "version" in package.json is not on npm yet, then
+#   tags it and creates the GitHub release. To release, bump the version and
+#   merge. It uses npm trusted publishing, so there is no npm token: on
+#   npmjs.com, human-ink > Settings > Trusted Publisher must name this repo and
+#   `publish.yml`. The first version has to be published by hand.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One at a time, and never stopped halfway through a publish.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check the Cloudflare token is set
+        id: token
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::CLOUDFLARE_API_TOKEN is not set, so the site was not deployed."
+          fi
+      - if: steps.token.outputs.ready
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - if: steps.token.outputs.ready
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - if: steps.token.outputs.ready
+        run: npm ci && npm run typecheck && npm test && npm run build && npm run build:site
+      - if: steps.token.outputs.ready
+        run: npx --yes wrangler@4.177.0 pages deploy site/dist --project-name human-ink --branch main --commit-hash "$GITHUB_SHA"
+
+  npm:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the tag and the GitHub release
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Is this version new?
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          PACKAGE=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 https://registry.npmjs.org/human-ink)
+          RELEASE=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://registry.npmjs.org/human-ink/$VERSION")
+          if [ "$PACKAGE" = 404 ]; then
+            echo "::warning::human-ink is not on npm yet. Publish the first version by hand."
+          elif [ "$RELEASE" = 200 ]; then
+            echo "human-ink $VERSION is already on npm. Nothing to publish."
+          elif [ "$PACKAGE" = 200 ] && [ "$RELEASE" = 404 ]; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::npm answered $PACKAGE and $RELEASE, so the version could not be checked."
+            exit 1
+          fi
+      - if: steps.version.outputs.new
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+      - if: steps.version.outputs.new
+        run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - name: Browser tests
+        if: steps.version.outputs.new
+        run: npx playwright test --project=library
+      # prepublishOnly runs the typecheck, the unit tests and the build.
+      - if: steps.version.outputs.new
+        run: npm publish --access public
+      - name: Tag and GitHub release
+        if: steps.version.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes
