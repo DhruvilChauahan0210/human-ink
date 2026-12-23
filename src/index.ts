@@ -454,7 +454,7 @@ export function sketch(target: Target, strokes: string | string[], o: SketchOpti
   const svg = layer();
   if (getComputedStyle(el).position == 'static') el.style.position = 'relative';
   el.append(svg);
-  const ink = sheet(svg, o);
+  const ink = sheet(svg, o, false, o.pen == 'marker' && !lightText(el) ? 'multiply' : undefined);
   let was = '';
   const place = (): boolean => {
     const k = o.viewBox ? el.clientWidth / o.viewBox[0] : 1;

@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;display:grid;grid-template-columns:1fr 1fr 1fr}div{position:relative;height:330px}</style><body><script type=module>
+import {sketch} from 'human-ink';
+const bg={chalk:'#113a2d',brush:'#ff4d24',marker:'#ffc714',fountain:'#dfe8f5',pencil:'#cdd0ce',ink:'#fff'},col={brush:'#360614',marker:'#17191c'};
+for(const pen of ['chalk','fountain','brush','pencil','marker','ink']){const r=document.createElement('div');r.style.background=bg[pen];document.body.append(r);
+sketch(r,'M20 250C70 210 110 90 130 60C150 30 175 60 150 120C130 170 90 240 80 280C95 210 150 150 180 165C210 185 160 250 185 272C215 285 260 220 290 160C270 200 250 260 275 275C300 285 340 210 355 165C340 215 330 270 355 275C380 275 410 240 460 200',{pen,color:col[pen],width:pen=='ink'?20:pen=='fountain'?46:38,draw:'manual'}).seek(1)}
+</script>

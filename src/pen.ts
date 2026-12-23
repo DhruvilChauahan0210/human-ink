@@ -213,8 +213,18 @@ export function outline(s: Stroke, drawn = s.length): string {
   });
   right.reverse();
   if (s.flat) return `M${left.join('L')}L${right.join('L')}Z`;
+  // Where the line turns tighter than it is wide its edges cross and leave holes: a round nib fills them.
+  let nibs = '';
+  if (s.strands === undefined && 'opacity' in s)
+    for (let i = 3; i < pts.length - 3; i++) {
+      const [a, b, c] = [pts[i - 3], pts[i], pts[i + 3]];
+      const [ux, uy, vx, vy] = [b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]];
+      const h = half[i];
+      if (h > 1.2 && Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) * h > Math.hypot(ux, uy) * 0.8)
+        nibs += `M${r(b[0] - h)} ${r(b[1])}a${r(h)} ${r(h)} 0 1 0 ${r(2 * h)} 0a${r(h)} ${r(h)} 0 1 0 ${r(-2 * h)} 0Z`;
+    }
   const cap = (h: number, to: string) => `A${r(h)} ${r(h)} 0 0 0 ${to}`;
-  return `M${left.join('L')}${cap(half[last], right[0])}L${right.join('L')}${cap(half[0], left[0])}Z`;
+  return `M${left.join('L')}${cap(half[last], right[0])}L${right.join('L')}${cap(half[0], left[0])}Z${nibs}`;
 }
 
 /** How far each stroke is drawn when the whole mark is at `p`: one pen, one stroke after another, with a lift between. */
