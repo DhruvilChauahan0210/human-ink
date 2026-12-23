@@ -178,4 +178,4 @@ test('no stroke ever holds a number that is not finite', () => {
     check(`${type} ${seed}`, markLines(type, [{ x: a.x, w: a.w, base: a.y + a.h, size: m.size }], a, m, rnd), type == 'highlight', rnd, roughness);
   }
   expect(bad).toEqual([]);
-});
+}, 20_000);

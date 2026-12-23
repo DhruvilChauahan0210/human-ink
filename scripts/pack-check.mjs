@@ -12,7 +12,7 @@ try {
   sh(`npm install --no-audit --no-fund --ignore-scripts "./${pack.filename}" react react-dom`);
 
   const check = `
-    const names = ['mark','circle','underline','highlight','box','strike','cross','bracket','arrow','note','write','inkAll','setInk','isInkOn'];
+    const names = ['mark','circle','underline','highlight','box','strike','cross','bracket','arrow','note','write','sketch','inkAll','setInk','isInkOn'];
     for (const n of names) assert.equal(typeof h[n], 'function', n);
     h.circle('#nothing').remove();
     assert.equal(server.renderToString(React.createElement(r.Ink, { type: 'circle', note: 'hi' }, '$12')), '<span>$12</span>');
@@ -32,7 +32,7 @@ try {
     const css = fileURLToPath(import.meta.resolve('human-ink/hand.css'));
     assert.match(readFileSync(css, 'utf8'), /url\\("\\.\\/hand\\.woff2"\\)/);
     assert.ok(statSync(css.replace(/hand\\.css$/, 'hand.woff2')).size > 5000);
-    for (const f of ['index.d.ts', 'index.d.cts', 'react.d.ts', 'react.d.cts', 'hand.LICENSE.txt']) assert.ok(existsSync(css.replace(/hand\\.css$/, f)), f);
+    for (const f of ['index.d.ts', 'index.d.cts', 'react.d.ts', 'react.d.cts', 'hand.LICENSE.txt', 'hands.css', 'hands.LICENSE.txt', 'la-belle-aurore.woff2', 'long-cang.woff2', 'zhi-mang-xing.woff2']) assert.ok(existsSync(css.replace(/hand\\.css$/, f)), f);
     assert.match(readFileSync(css.replace(/hand\\.css$/, 'react.js'), 'utf8'), /^['"]use client/);
   `);
   writeFileSync(join(dir, 'b.cjs'), `

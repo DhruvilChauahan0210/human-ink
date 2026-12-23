@@ -19,6 +19,8 @@ export function layout() {
   Object.defineProperty(document.documentElement, 'clientWidth', { value: 1000, configurable: true });
   Object.defineProperty(document.documentElement, 'scrollHeight', { value: 5000, configurable: true });
   Object.assign(window, { innerHeight: 800, innerWidth: 1000 });
+  // Nor a canvas: the baseline falls back to its usual share.
+  HTMLCanvasElement.prototype.getContext = (() => null) as never;
   window.matchMedia = ((q: string) => ({ matches: motion.reduced && q.includes('reduce'), addEventListener() {}, removeEventListener() {} })) as never;
 }
 

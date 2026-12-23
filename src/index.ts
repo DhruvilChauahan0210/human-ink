@@ -382,8 +382,10 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
       : type == 'box' ? [0.16, crowded ? 0.18 : 0.3]
       : type == 'bracket' ? [0.08, crowded ? 0.08 : 0.16]
       : [0, 0];
-    // A fat pen stands farther off.
-    const fat = toolOf(o.pen) && !flat && type != 'underline' && type != 'strike' ? (penWidth(size) * (toolOf(o.pen)!.width - 1)) / 2 : 0;
+    // A fat pen stands farther off: half its line, and what its hairs and dust stray.
+    const line = penWidth(size);
+    const wide = o.width ?? line * (toolOf(o.pen)?.width ?? 1);
+    const fat = toolOf(o.pen) && !flat && !/^(underline|strike)/.test(type) ? Math.max(0, wide - line) / 2 + wide * 0.22 + 1 : 0;
     const pad: [number, number] = typeof o.padding == 'number' ? [o.padding, o.padding] : o.padding ?? [v * size + fat, h * size + fat];
     const shape: MarkShape = {
       pad, size, roughness,
@@ -665,10 +667,11 @@ export function inkAll(root: ParentNode | undefined = typeof document == 'undefi
   return Array.from(root.querySelectorAll<HTMLElement>('[data-ink],[data-ink-note]')).flatMap((el) => {
     if (inked.has(el)) return [];
     inked.add(el);
-    const { ink: type, inkNote: text, inkSide: side, inkColor: color, inkSize } = el.dataset;
+    const { ink: type, inkNote: text, inkSide: side, inkColor: color, inkSize, inkPen } = el.dataset;
+    const pen = Object.keys(TOOLS).includes(inkPen!) ? (inkPen as PenTool) : undefined;
     const out: Ink[] = [];
-    if (type && TYPES.includes(type)) out.push(mark(el, type as MarkType, { color }));
-    if (text) out.push(note(el, text, { side: side as Side | undefined, size: +(inkSize || 0) || undefined, color: type == 'highlight' ? undefined : color }));
+    if (type && TYPES.includes(type)) out.push(mark(el, type as MarkType, { color, pen }));
+    if (text) out.push(note(el, text, { side: side as Side | undefined, size: +(inkSize || 0) || undefined, pen, color: type == 'highlight' ? undefined : color }));
     return out;
   });
 }

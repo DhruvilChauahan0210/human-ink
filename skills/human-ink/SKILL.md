@@ -53,6 +53,21 @@ Three to seven words. Lower case is fine. Specific and true. Answer a doubt the 
 
 **Never invent** facts, numbers, names, guarantees, discounts or reviews. A note reads as the owner's own voice, so a false one is a lie in their handwriting. Use only what the page or the owner says. Otherwise ask, or leave the note out. List every note you wrote so they can check it.
 
+## Choose the pen
+
+One pen for the whole page, chosen for what the page is about, not for show. Set it with `pen`.
+
+| Pen | Fits |
+|---|---|
+| `ink` (default) | most pages |
+| `fountain` | stationery, books, law, anything formal |
+| `pencil` | architects, drafts, schools, technical drawing |
+| `marker` | shops, workshops, bold type |
+| `brush` | music, food, events; needs large type |
+| `chalk` | dark backgrounds only |
+
+If unsure, keep the default. Chalk on white and marker on black do not show.
+
 ## Colour and room
 
 - One pen colour for the page, one that contrasts with the brand colour as well as the background. Blue brand: red pen. Red brand: blue pen. Highlighter yellow may join it.
@@ -64,7 +79,7 @@ Three to seven words. Lower case is fine. Specific and true. Answer a doubt the 
 ## Steps
 
 1. `npm install human-ink`
-2. Import `human-ink/hand.css` once, for the handwriting font.
+2. Import `human-ink/hand.css` once, for the handwriting font. With a `pen` other than the default, import `human-ink/hands.css` instead.
 3. Set the pen colour, then add the marks. Wrap only the words you mean in a `span`.
 4. Look at the page at 390 and 1440 pixels wide, scrolled to every mark. Nothing may cover text.
 5. Remove one mark: the weakest.
@@ -86,7 +101,7 @@ Three to seven words. Lower case is fine. Specific and true. Answer a doubt the 
 </script>
 ```
 
-This needs a bundler such as Vite. Attributes: `data-ink` (the mark), `data-ink-note`, `data-ink-side`, `data-ink-size`, `data-ink-color`. A note works without a mark. For any other option use JavaScript.
+This needs a bundler such as Vite. Attributes: `data-ink` (the mark), `data-ink-note`, `data-ink-side`, `data-ink-size`, `data-ink-color`, `data-ink-pen`. A note works without a mark. For any other option use JavaScript.
 
 ### JavaScript
 
@@ -134,12 +149,13 @@ Extra note options go in `noteOptions={{ distance: 40 }}`.
 
 ## Options
 
-- Any ink: `color`, `width` (of the ink, px), `roughness` (0 ruler, 1 person), `seed`.
+- Any ink: `pen`, `color`, `width` (of the ink, px), `roughness` (0 ruler, 1 person), `seed`.
 - When it draws: `draw` (`auto`, `scroll`, `view`, `manual`), `start` (`'top 88%'`), `end` (`'top 55%'`), `once` (true), `duration` (ms), `delay` (ms). `auto` follows the scroll, or draws by itself on the first screen.
 - Marks: `padding`, `passes`, `multiline`, `brackets`.
 - Arrows: `fromSide`, `toSide`, `bend`, `loop`, `gap`, `head`, `within`.
 - Notes: `side`, `arrow` (true), `distance`, `shift`, `tilt`, `size` (26 to 44, from the text it points at), `font`, `maxWidth` (220), `decorative`, `bend`, `loop`, `gap`, `head`. `\n` starts a new line.
 - `setInk(false)` takes all ink off the page, `setInk(true)` puts it back.
+- `sketch(target, paths, { viewBox, pen, width })` draws your own lines: path data of absolute `M` and `C`. For a signature or a small drawing, never for text.
 
 The defaults are good. Change one only when you can see why.
 

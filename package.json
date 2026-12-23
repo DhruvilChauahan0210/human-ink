@@ -59,6 +59,7 @@
       }
     },
     "./hand.css": "./dist/hand.css",
+    "./hands.css": "./dist/hands.css",
     "./package.json": "./package.json"
   },
   "files": [

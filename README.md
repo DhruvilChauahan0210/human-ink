@@ -2,7 +2,7 @@
 
 # Human Ink
 
-Make your AI-built site look human. Circles, underlines, arrows and handwritten notes that draw themselves as the page scrolls.
+Make your next site look human. Circles, underlines, arrows and handwritten notes that draw themselves as the page scrolls.
 
 [See it on a page](https://human-ink.pages.dev)
 
@@ -32,7 +32,7 @@ npx skills add DhruvilChauahan0210/human-ink
 </script>
 ```
 
-`data-ink-color` sets the colour and `data-ink-size` the size of the note. Without a bundler, load both files from a CDN:
+`data-ink-pen` picks a pen, `data-ink-color` sets the colour and `data-ink-size` the size of the note. Without a bundler, load both files from a CDN:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/human-ink/dist/hand.css">
@@ -79,6 +79,36 @@ import { Ink } from 'human-ink/react';
 | `strike` | `strike` | `strike` | an old price or wording |
 | `cross` | `cross` | `cross` | something ruled out |
 
+## Pens
+
+Every mark, arrow and note takes a `pen`. Without one you get the plain ink.
+
+```js
+import 'human-ink/hands.css'; // the handwriting of every pen
+
+circle('#price', { pen: 'brush' });
+note('#price', 'ask for Mina', { pen: 'fountain', side: 'right' });
+```
+
+| `pen` | What it leaves | Suits |
+|---|---|---|
+| `ink` | an even felt pen, the default | anything |
+| `fountain` | thin going up, thick coming down, ink pooling where it slows | stationery, books, law |
+| `pencil` | soft graphite in layers, lighter at the edges | architects, drafts, schools |
+| `marker` | a fat, even line that multiplies with the page | shops, workshops, posters |
+| `brush` | hairs that split and run dry | music, food, events |
+| `chalk` | dust, on a dark page | menus, cafes, blackboards |
+
+In HTML it is `data-ink-pen="brush"`, in React `pen="brush"`. A pen brings its own colour, and `color` or `--ink` changes it. One pen to a page looks like one person.
+
+`sketch(target, paths, options)` draws your own lines with any pen: path data made of absolute `M` and `C`, one string to a stroke.
+
+```js
+sketch('#logo', 'M10 60C40 10 80 10 110 60', { pen: 'brush', viewBox: [120, 80], width: 8 });
+```
+
+`viewBox` is the size of the box you drew in. It is scaled to the element's width.
+
 ## Notes and arrows
 
 `note(target, text, options)` writes beside an element and draws an arrow to it. If the note would leave the screen it moves to another side. It cannot see your other text, so leave it some room and check the page at phone width.
@@ -91,10 +121,11 @@ All optional.
 
 | For | Options |
 |---|---|
-| All ink | `color`, `seed`; `width` and `roughness` for the pen |
+| All ink | `pen`, `color`, `seed`; `width` and `roughness` for the pen |
 | When it draws | `draw` (`auto`, `scroll`, `view`, `manual`), `start`, `end`, `once`, `duration`, `delay` |
 | Marks | `padding`, `passes`, `multiline`, `brackets` |
 | Arrows | `fromSide`, `toSide`, `bend`, `loop`, `gap`, `head`, `within` |
+| `sketch` | `viewBox` |
 | Notes | `side`, `arrow`, `distance`, `shift`, `tilt`, `size`, `font`, `maxWidth`, `decorative`, and an arrow's `bend`, `loop`, `gap`, `head` |
 
 By default ink follows the scroll, and anything on the first screen draws by itself. The types carry a line on each option.
@@ -126,12 +157,12 @@ setInk(true);  // and back
 
 ## How it works
 
-Each mark is a path laid over your element, turned into the outline a pen would leave: thin where it lands and lifts, heavier in the curves, a little unsteady. The scroll position sets how much of that outline is painted. When the layout changes, the mark is measured and drawn again in its new place.
+Each mark is a path laid over your element, turned into the outline a pen would leave: thin where it lands and lifts, heavier in the curves, a little unsteady. The other pens lay down a bundle of finer strands in the same way, and an SVG filter adds the tooth of the paper. The scroll position sets how much of that outline is painted. When the layout changes, the mark is measured and drawn again in its new place.
 
 ## Credits
 
 - Built on [svg-scroll-draw](https://github.com/DhruvilChauahan0210/ink-scroll), by the same author. Its scroll engine moves the pen.
-- The handwriting is [Nanum Pen Script](https://fonts.google.com/specimen/Nanum+Pen+Script), under the SIL Open Font License 1.1.
+- The handwriting is [Nanum Pen Script](https://fonts.google.com/specimen/Nanum+Pen+Script). The other pens write in [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore), [Long Cang](https://fonts.google.com/specimen/Long+Cang) and [Zhi Mang Xing](https://fonts.google.com/specimen/Zhi+Mang+Xing). All are under the SIL Open Font License 1.1.
 - The idea of sketched annotations on the web owes a lot to [Rough Notation](https://github.com/rough-stuff/rough-notation).
 
 MIT licensed.
