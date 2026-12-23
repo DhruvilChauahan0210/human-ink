@@ -26,7 +26,7 @@
 #skill .pic { margin: calc(34 * var(--k)) var(--edge) 0; background: #e6edf9; display: grid; place-items: center; padding: calc(18 * var(--k)) }
 #skill .pic svg { width: 62%; fill: none; stroke: #1b2230; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round }
 #skill .pic .sp { stroke-width: .8 }
-#skill .offer { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: calc(34 * var(--k)); padding: calc(34 * var(--k)) calc(var(--edge) + 14 * var(--k)) calc(96 * var(--k)) var(--edge) }
+#skill .offer { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: calc(34 * var(--k)); padding: calc(34 * var(--k)) calc(var(--edge) + 34 * var(--k)) calc(104 * var(--k)) var(--edge) }
 #skill .offer .name { font-size: calc(22 * var(--k)); font-weight: 700; color: #1b2230; line-height: 1.2; margin-bottom: .3em }
 #skill .offer p { color: #3d4657; text-wrap: balance }
 #skill .offer .price { font-size: calc(50 * var(--k)); font-weight: 700; line-height: 1; letter-spacing: -.03em; color: #1b2230 }

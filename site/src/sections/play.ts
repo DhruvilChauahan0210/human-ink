@@ -302,7 +302,12 @@ export async function init() {
     stage.classList.toggle('wide-script', !LATIN.test(raw));
     own.dir = RTL.test(/[\p{L}]/u.exec(raw)?.[0] ?? '') ? 'rtl' : 'ltr';
     look = face(stage);
-    const { w, h, edge } = room();
+    const { w, h: all, edge } = room();
+    // A phone's keyboard covers the lower part: the words keep to what is left.
+    const v = window.visualViewport;
+    const top = stage.getBoundingClientRect().top;
+    const [from, to] = v ? [Math.max(0, v.offsetTop - top), v.offsetTop + v.height - top - 10] : [0, all];
+    const h = Math.max(120, Math.min(all, to) - from);
     const now = cut(clean(raw) || 'Your words');
     const l = set(now, [], pen, look, w, h, edge, false);
     // Lines begun and still empty.
@@ -315,13 +320,26 @@ export async function init() {
       size *= 0.96;
     }
     const tall = own.scrollHeight;
-    own.style.top = Math.max(0, (h - tall) / 2) + 'px';
+    own.style.top = from + Math.max(0, (h - tall) / 2) + 'px';
   }
+
+  /** The poster fills the screen while it is written on: nobody types into what they cannot see. */
+  const show = () => root.scrollIntoView({ behavior: 'instant', block: 'start' });
+  visualViewport?.addEventListener('resize', () => {
+    if (!writing) return;
+    show();
+    fit();
+  });
+  // Browsers scroll to the caret after every letter. The poster is all in view already, so it stays put.
+  let letter = 0;
+  own.addEventListener('beforeinput', () => (letter = performance.now()));
+  addEventListener('scroll', () => writing && performance.now() - letter < 400 && show(), { passive: true });
 
   /** `word`: start with that one selected; otherwise all of it. */
   function begin(word = -1) {
     if (writing) return;
     writing = true;
+    show();
     drawn.forEach((d) => (cancelAnimationFrame(d.raf), d.ink?.remove(), d.wrap?.remove()));
     drawn = [];
     own.textContent = text;
@@ -333,6 +351,7 @@ export async function init() {
     own.setAttribute('aria-label', 'Your words. Escape when done.');
     own.spellcheck = false;
     stage.classList.add('writing');
+    document.documentElement.style.scrollBehavior = 'auto';
     edit.textContent = 'Done';
     hint.textContent = 'Type away. Enter starts a new line.';
     fit();
@@ -359,6 +378,7 @@ export async function init() {
     own.removeAttribute('contenteditable');
     own.textContent = '';
     stage.classList.remove('writing');
+    document.documentElement.style.scrollBehavior = '';
     edit.textContent = 'Change the words';
     tell();
     if (next != text) {

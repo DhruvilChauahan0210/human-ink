@@ -388,8 +388,9 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
     const line = penWidth(size);
     const wide = o.width ?? line * (toolOf(o.pen)?.width ?? 1);
     const fat = toolOf(o.pen) && !flat && !/^(underline|strike)/.test(type) ? Math.max(0, wide - line) / 2 + wide * 0.22 + 1 : 0;
-    // And underlines lower, by as much as it is thicker.
-    const drop = toolOf(o.pen) && type == 'underline' ? Math.max(0, wide - line) / 2 + wide * 0.35 : 0;
+    // And underlines lower, by as much as it is thicker, and clear of the tails of g, j, p, q and y.
+    const tails = /[gjpqyçşţ]/.test(el.textContent ?? '') ? size * 0.09 + wide * 0.5 + 1.5 : 0;
+    const drop = toolOf(o.pen) && type == 'underline' ? Math.max(tails, Math.max(0, wide - line) / 2 + wide * 0.35) : 0;
     const pad: [number, number] = typeof o.padding == 'number' ? [o.padding, o.padding] : o.padding ?? [v * size + fat, h * size + fat];
     const shape: MarkShape = {
       pad, size, roughness,

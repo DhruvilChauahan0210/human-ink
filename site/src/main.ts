@@ -23,15 +23,21 @@ import { init as play } from './sections/play';
 import { init as marks } from './sections/marks';
 import { init as skill } from './sections/skill';
 import { init as sign } from './sections/sign';
-import { copyButtons } from './page';
+import { $, copyButtons } from './page';
 
 copyButtons();
 // One section failing must not take the others with it.
-await Promise.all(Object.entries({ hero, play, marks, skill, sign }).map(async ([name, init]) => {
+const safe = (name: string, init: () => Promise<unknown>) => async () => {
   try {
     await init();
   } catch (e) {
     console.error(name, e);
   }
+};
+// The opening line comes first; it makes the others ready while the hand rests (see hero.ts).
+const others = Object.entries({ play, marks, skill, sign }).map(([name, init]) => safe(name, () => {
+  $('#' + name).removeAttribute('data-later');
+  return init();
 }));
+await safe('hero', () => hero(others))();
 document.documentElement.dataset.ready = '';

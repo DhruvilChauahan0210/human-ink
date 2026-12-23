@@ -7,6 +7,8 @@ import { $, $$, flip, fonts, inkOn, say, seen, still } from '../page';
 
 type Marks = Record<string, Ink[]>;
 const ORDER = ['promise', 'book', 'price'];
+/** One after another, each finished before the next: a change you can watch happen. */
+const STEP = 1250;
 const TOLD: Record<string, string> = { promise: 'Underlined', book: 'Arrow drawn', price: 'Circled' };
 
 export async function init() {
@@ -26,15 +28,15 @@ export async function init() {
   function build() {
     if (marks.price) three().forEach((m) => m.remove());
     const k = narrow.matches ? Math.min(1.45, innerWidth / 390) : innerWidth / 1440;
-    const size = (n: number) => Math.max(26, n * k);
+    const size = (n: number) => Math.max(24, n * k);
     marks = {
-      promise: [underline(at('promise'), { ...pen, duration: 600, width: Math.max(4, 5 * k) })],
-      book: [note(at('book'), 'muddy is fine', { ...pen, duration: 1200, side: 'right', distance: 48 * k, size: size(34), tilt: -4 })],
+      promise: [underline(at('promise'), { ...pen, duration: 600, width: Math.max(5, 7 * k) })],
+      book: [note(at('book'), 'muddy is fine', { ...pen, duration: 1100, side: 'right', distance: 40 * k, size: size(innerWidth < 350 ? 30 : narrow.matches ? 38 : 42), tilt: -4 })],
       price: [
-        circle(at('price'), { ...pen, duration: 800 }),
-        note(at('price'), 'yes, tandems too', {
-          ...pen, duration: 1100, delay: 600, tilt: -5, size: size(34),
-          ...(narrow.matches ? { side: 'bottom', distance: 40 * k, shift: -40 * k } : { side: 'right', distance: 38 * k }),
+        circle(at('price'), { ...pen, duration: 800, width: Math.max(7, 10 * k) }),
+        note(at('price'), narrow.matches ? 'yes, tandems too' : 'yes,\ntandems too', {
+          ...pen, duration: 1100, delay: 800, tilt: -5, size: size(narrow.matches ? 40 : 42),
+          ...(narrow.matches ? { side: 'bottom', distance: 40 * k, shift: -40 * k } : { side: 'right', distance: 34 * k }),
         }),
       ],
     };
@@ -61,7 +63,7 @@ export async function init() {
     quiet();
     excess(false);
     three().forEach((m) => m.seek(0));
-    ORDER.forEach((k, i) => later(() => marks[k].forEach((m) => m.replay()), wait + i * 900));
+    ORDER.forEach((k, i) => later(() => marks[k].forEach((m) => m.replay()), wait + i * STEP));
     later(() => press('after'), wait);
   };
 

@@ -56,23 +56,23 @@ for (const pen of PENS) {
 }
 
 for (const pen of PENS.slice(1)) {
-  test(`${pen}: an underline stands clear of letters without tails`, async ({ page }) => {
+  test(`${pen}: an underline stands clear of the letters, tails and all`, async ({ page }) => {
     await page.goto('/pens.html');
     await page.waitForFunction('window.h');
-    for (const size of [16, 40, 150]) {
-      await page.evaluate(([p, s]) => {
+    for (const [size, words] of [[16, 'near the end'], [40, 'near the end'], [150, 'near the end'], [16, 'ready by day'], [40, 'ready by day'], [110, 'ready by day']] as const) {
+      await page.evaluate(([p, s, words]) => {
         const w = document.querySelector<HTMLElement>('#w')!;
-        w.textContent = 'near the end';
+        w.textContent = words;
         w.style.cssText = `font:${s}px Arial, sans-serif`;
         const g = window as never as { h: typeof import('../src/index'); was?: { remove(): void } };
         g.was?.remove();
         const ink = g.h.underline(w, { pen: p, color: '#000', draw: 'manual' });
         g.was = ink;
         ink.seek(1);
-      }, [pen, size] as const);
+      }, [pen, size, words] as const);
       const { both, inked } = await shared(page);
       expect(inked).toBeGreaterThan(20);
-      expect(both, `at ${size}px`).toBe(0);
+      expect(both, `${words} at ${size}px`).toBe(0);
     }
   });
 }

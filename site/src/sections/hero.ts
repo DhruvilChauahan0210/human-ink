@@ -13,12 +13,13 @@ const BACK = 780;
 const BEAT = 120;
 const MARKS = 620;
 
-const PENS: { pen: PenTool; width: number; seed: number }[] = [
-  { pen: 'chalk', width: 29, seed: 4 },
-  { pen: 'fountain', width: 38, seed: 4 },
-  { pen: 'brush', width: 44, seed: 9 },
-  { pen: 'pencil', width: 27, seed: 4 },
-  { pen: 'marker', width: 29, seed: 4 },
+/** `tall`: the width on an upright screen, where every border is crossed going straight down, so all five must be as wide there. */
+const PENS: { pen: PenTool; width: number; tall: number; seed: number }[] = [
+  { pen: 'chalk', width: 29, tall: 40, seed: 4 },
+  { pen: 'fountain', width: 38, tall: 33, seed: 4 },
+  { pen: 'brush', width: 44, tall: 29, seed: 9 },
+  { pen: 'pencil', width: 27, tall: 32, seed: 4 },
+  { pen: 'marker', width: 29, tall: 26, seed: 4 },
 ];
 
 const tall = () => innerWidth <= innerHeight;
@@ -47,40 +48,35 @@ function drawings() {
   </svg>`;
 }
 
-/** The bill: every name as wide as the column. */
-function fit() {
-  for (const s of $$('#hero .bill span')) {
-    const room = s.parentElement!.clientWidth;
-    if (!room) continue;
-    s.style.cssText = 'display:inline-block;font-size:100px';
-    const size = (100 * room) / s.offsetWidth;
-    s.style.cssText = `font-size:${size}px`;
-  }
-}
-
 // ── The line and the small marks ─────────────────────────────────────────────
-interface Part { ink: Ink; from: number; to: number; at: number }
+/** A slice's piece of the line. Its ink is laid when the hand gets there: that is the slow part. */
+interface Part { lay: () => Ink; ink?: Ink; from: number; to: number; at: number }
 let parts: Part[] = [];
-let marks: Ink[] = [];
+let marks: Ink[] | undefined;
 let ring: Ink | undefined;
 let line: ReturnType<typeof word>;
 
 function lay() {
-  parts.forEach((p) => p.ink.remove());
-  marks.forEach((m) => m.remove());
+  parts.forEach((p) => p.ink?.remove());
+  marks?.forEach((m) => m.remove());
+  marks = undefined;
   const stage = $('#hero .stage');
   const [W, H] = [stage.clientWidth, stage.clientHeight];
   const [up, u] = [tall(), unit()];
   line = word({ W, H, u, tall: up });
   const k = up ? Math.min(u, H / 728) * 0.5 : u;
   parts = $$('#hero .ink').map((el, i) => {
-    const { pen, width, seed } = PENS[i];
+    const { pen, seed } = PENS[i];
+    const width = up ? PENS[i].tall : PENS[i].width;
     const reach = width * k * 11 + 60;
     const cut = line.cut(i, up ? 0 : W * 0.05, reach, pen == 'brush' ? 40 * k : reach);
     // No tremor of the pen's own: each piece would shake differently, and they must meet at the borders.
-    return { from: cut.from, to: cut.to, at: -1, ink: sketch(el, cut.d, { pen, color: 'var(--paint)', seed, width: width * k, roughness: 0, draw: 'manual' }) };
+    return { from: cut.from, to: cut.to, at: -1, lay: () => sketch(el, cut.d, { pen, color: 'var(--paint)', seed, width: width * k, roughness: 0, draw: 'manual' }) };
   });
-  marks = up ? [] : [
+}
+function small() {
+  const u = unit();
+  return tall() ? [] : [
     write('#hero-pie', { pen: 'chalk', color: 'var(--paint)', draw: 'manual' }),
     write('#hero-addr', { pen: 'fountain', draw: 'manual' }),
     circle('#hero-nine', { pen: 'brush', color: 'var(--paint)', width: 6 * u, draw: 'manual' }),
@@ -94,7 +90,7 @@ function lay() {
 let pos = 0;
 let extra = 0;
 let frame = 0;
-/** How many pieces have their ink ready. Laying it is the slow part, so it is done one piece a frame, before the hand moves. */
+/** How many pieces the hand has a pen for. */
 let laid = 0;
 const READY = 1e-6;
 
@@ -102,11 +98,12 @@ function paint() {
   const s = pos * line.length;
   for (const [i, q] of parts.entries()) {
     // A piece that is ready but not reached holds a dot of ink, out of sight beyond its border.
-    const t = Math.max(i < laid ? READY : 0, part((s - q.from) / (q.to - q.from)));
-    if (t !== q.at) q.ink.seek((q.at = t));
+    const t = i < laid ? Math.max(READY, part((s - q.from) / (q.to - q.from))) : 0;
+    if (t && !q.ink) q.ink = q.lay();
+    if (t !== q.at) q.ink?.seek((q.at = t));
   }
 }
-const paintMarks = () => marks.forEach((m, i) => m.seek(part((extra - i * 0.12) / 0.52)));
+const paintMarks = () => (extra ? (marks ??= small()) : marks)?.forEach((m, i) => m.seek(part((extra - i * 0.12) / 0.52)));
 
 function stop() {
   cancelAnimationFrame(frame);
@@ -124,16 +121,26 @@ function writeOn(ms: number) {
   stop();
   if (still()) return settle(true);
   const go = line.rhythm(ms, (BEAT * ms) / FIRST);
-  const [from, had] = [go.when(pos * line.length), extra];
-  let t0 = 0;
+  // The pen is already down: the first ink comes with the first picture of the page.
+  pos ||= (line.enters + 24 * unit()) / line.length;
+  laid ||= 1;
+  paint();
+  const had = extra;
+  let t = go.when(pos * line.length);
+  let was = 0;
   const tick = (now: number) => {
-    if (laid < parts.length) {
+    // The hand waits for a slow machine: it never skips ahead.
+    t += Math.min(50, now - (was || now));
+    was = now;
+    // At a border: the next pen, and in the same rest one more section of the page made ready.
+    if (laid < parts.length && pos * line.length >= line.rests[laid - 1]) {
       laid++;
       paint();
+      void chores.shift()?.();
+      was = 0;
       frame = requestAnimationFrame(tick);
       return;
     }
-    const t = from + now - (t0 ||= now);
     if (pos < 1) {
       pos = t >= ms ? 1 : go.at(t) / line.length;
       paint();
@@ -169,6 +176,11 @@ function unwrite(then: () => void) {
   frame = requestAnimationFrame(tick);
 }
 
+// ── The rest of the page ─────────────────────────────────────────────────────
+/** Making the other sections ready is slow too. It waits for the rests in the writing, or for the first sign of a reader who wants more. */
+let chores: (() => Promise<void>)[] = [];
+const hurry = () => chores.splice(0).forEach((c) => void c());
+
 // ── The switch ───────────────────────────────────────────────────────────────
 /** What the visitor asked for last; the page's ink follows once the line is gone. */
 let want = true;
@@ -191,25 +203,35 @@ function tell(on: boolean, ms: number) {
   mine = false;
 }
 
-export async function init() {
+export function init(others: (() => Promise<void>)[]) {
   drawings();
-  await fonts('100px Caprasimo', '100px Anton', '30px "La Belle Aurore"', '30px "Long Cang"', '20px "Alegreya Variable"', '20px "Archivo Variable"', '800 20px "Hanken Grotesk Variable"');
-  fit();
+  const all = others.map((job) => new Promise<void>((done) => chores.push(() => job().then(done))));
   lay();
   settle(false);
-  ring = circle('#ink-switch b', { pen: 'marker', color: '#d4001a', padding: [9, 17], draw: 'manual' });
-
   const hero = $('#hero');
-  seen(hero, () => {
-    if (!want) return;
-    if (still()) ring!.seek(1);
-    else ring!.replay();
-    writeOn(FIRST);
+  const top = !location.hash && !scrollY;
+  if (top) writeOn(FIRST);
+  else seen(hero, () => {
+    if (want) writeOn(FIRST);
   }, 0.2);
   // Nobody watching: finish at once rather than draw off screen.
   new IntersectionObserver(([e]) => {
     if (!e.isIntersecting && frame && want) settle(true);
+    if (!e.isIntersecting) hurry();
   }).observe(hero);
+  if (still() || !top) hurry();
+  for (const e of ['scroll', 'wheel', 'touchmove', 'keydown', 'pointerdown', 'hashchange']) addEventListener(e, hurry, { once: true, passive: true });
+  setTimeout(hurry, 7000);
+  return Promise.all([type(), ...all]);
+}
+
+/** What has to wait for the typefaces. */
+async function type() {
+  await fonts('30px "La Belle Aurore"', '30px "Long Cang"', '20px "Alegreya Variable"', '20px "Archivo Variable"', '800 20px "Hanken Grotesk Variable"');
+  ring = circle('#ink-switch b', { pen: 'marker', color: '#d4001a', padding: [9, 17], draw: 'manual' });
+
+  if (still()) ring.seek(1);
+  else ring.replay();
 
   $('#ink-switch').addEventListener('click', () => set(!want));
   // Ink switched from somewhere else on the page.
@@ -227,7 +249,6 @@ export async function init() {
     clearTimeout(wait);
     wait = window.setTimeout(() => {
       if (was == (was = `${innerWidth} ${innerHeight}`)) return;
-      fit();
       lay();
       settle(want);
       if (!want && inkOn()) tell(false, 0);

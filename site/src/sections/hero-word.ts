@@ -146,8 +146,9 @@ export function word({ W, H, u, tall }: Layout) {
     const [a, b] = [pts[Math.max(0, i - 1)].q, pts[Math.min(pts.length - 1, i + 1)].q];
     return Math.atan2(b[1] - a[1], b[0] - a[0]);
   };
-  /** Where the line goes over each border, along its own length. */
-  const over = ends.slice(0, 4).map((e) => pts.find(({ q }) => (tall ? -q[1] : q[0]) >= e * len)!.s);
+  /** Where the hand rests, along the line: just short of each border, to change pens. */
+  const short = (tall ? 14 : 24) * u;
+  const over = ends.slice(0, 4).map((e) => pts.find(({ q }) => (tall ? -q[1] : q[0]) >= e * len - short)!.s);
   const bend = pts.map((_, i) => {
     const [a, b] = [Math.max(0, i - 4), Math.min(pts.length - 1, i + 4)];
     let turn = 0;
@@ -168,6 +169,9 @@ export function word({ W, H, u, tall }: Layout) {
 
   return {
     length: starts[segs.length],
+    rests: over,
+    /** Where it comes onto the screen. */
+    enters: pts.find(({ q }) => (tall ? -q[1] : q[0]) >= 0)!.s,
     /** The whole line in `ms`, resting `beat` at each border: how far along it is at a time, and the way back. */
     rhythm(ms: number, beat: number) {
       const k = (ms - beat * over.length) / cost[cost.length - 1];

@@ -134,3 +134,52 @@ test('with the ink off, choosing a mark or a pen turns it on', async ({ page }) 
     await expect(ink).toHaveAttribute('aria-checked', 'true');
   }
 });
+
+test('the skill page keeps its ink inside the margin', async ({ browser }) => {
+  for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1440, 900], [2560, 1440]]) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.waitForSelector('html[data-ready]', { state: 'attached' });
+    await page.locator('#skill .after .shop').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    const spare = await page.evaluate(() => {
+      const shop = document.querySelector('#skill .after .shop')!;
+      const edge = shop.getBoundingClientRect().right - parseFloat(getComputedStyle(shop.querySelector('.nav')!).paddingRight);
+      const ink = [...shop.querySelectorAll('[data-ink-stroke], .human-ink-note')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+      return { n: ink.length, least: edge - Math.max(...ink.map((r) => r.right)) };
+    });
+    expect(spare.n).toBeGreaterThan(5);
+    expect(spare.least, `at ${width}`).toBeGreaterThanOrEqual(0);
+    await page.close();
+  }
+});
+
+test('changing the words brings the whole poster into view and keeps it there', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.waitForSelector('html[data-ready]', { state: 'attached' });
+  await page.evaluate(() => {
+    const e = document.querySelector<HTMLElement>('#play')!;
+    scrollTo({ top: e.offsetTop + e.offsetHeight * 0.5, behavior: 'instant' });
+  });
+  await page.locator('#play-edit').click();
+  // A phone's keyboard takes the lower part of the screen.
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport!, 'height', { get: () => innerHeight - 340 });
+    visualViewport!.dispatchEvent(new Event('resize'));
+  });
+  await page.keyboard.type('We deliver bread before you wake up');
+  await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('#play')!.getBoundingClientRect().top))).toBe(0);
+  const own = await page.locator('#play .own').boundingBox();
+  expect(own!.y).toBeGreaterThanOrEqual(0);
+  expect(own!.y + own!.height).toBeLessThanOrEqual(844 - 340);
+});
+
+test('the line starts before the rest of the page is made ready, and a reader who scrolls gets it at once', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelector('#hero .ink clipPath path')?.getAttribute('d'));
+  expect(await page.evaluate(() => document.documentElement.dataset.ready)).toBeUndefined();
+  await page.mouse.wheel(0, 300);
+  await page.waitForSelector('html[data-ready]', { state: 'attached', timeout: 2500 });
+  expect(await page.locator('[data-later]').count()).toBe(0);
+});
