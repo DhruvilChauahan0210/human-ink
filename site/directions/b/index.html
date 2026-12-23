@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Ink: make your next site look human</title>
+<meta name="description" content="A small library that draws real pen marks on your web page.">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./main.ts"></script>
+</head>
+<body>
+<main>
+<h1 class="sr">Make your next site look human.</h1>
+
+<div class="stage" id="stage">
+
+  <section tabindex="0" class="site s1" aria-label="Example site: a restaurant">
+    <div class="body">
+      <p class="brand">Little Fennel</p>
+      <h2><span class="word"><i class="strut"></i>Make</span> <span class="sub">a night of it.</span></h2>
+      <div class="low">
+        <ul class="menu">
+          <li><span>Leek and walnut tart</span><b>14</b></li>
+          <li><span>Hake, capers, brown butter</span><b>23</b></li>
+          <li><span id="pie">Pie for two</span><b>31</b></li>
+          <li><span>Burnt honey custard</span><b>9</b></li>
+        </ul>
+        <p class="foot">Thursday to Sunday, from six. If the lamp is on, there is a table.</p>
+      </div>
+    </div>
+    <div class="ink" data-pen="chalk"></div>
+  </section>
+
+  <section tabindex="0" class="site s2" aria-label="Example site: a letterpress stationer">
+    <div class="body">
+      <p class="brand">Hobb &amp; Daughter</p>
+      <h2><span class="word"><i class="strut"></i>Your</span> <span class="sub">name, pressed into cotton.</span></h2>
+      <p class="mid">Set by hand in lead, one letter at a time. We check the spelling twice. You check it once more.</p>
+      <div class="low">
+        <div class="env" aria-hidden="true">
+          <svg viewBox="0 0 206 124"><path class="paper" d="M.6.6h204.8v122.800H.6z"/><path d="M.6.6 103 66 205.400.6" class="flap"/></svg>
+          <span class="addr" id="addr">Ida Marsh</span>
+        </div>
+        <table class="price">
+          <tr><th>50 cards</th><td>£48</td></tr>
+          <tr><th>100 cards</th><td>£82</td></tr>
+          <tr><th>250 cards</th><td>£165</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="ink" data-pen="fountain"></div>
+  </section>
+
+  <section tabindex="0" class="site s3" aria-label="Example site: a music night">
+    <div class="body">
+      <p class="brand"><span>Room Nine</span><span>Under the bakery</span></p>
+      <h2><span class="word"><i class="strut"></i>Next</span> <span class="sub">Friday 15 January</span></h2>
+      <p class="mid"><span>Doors at eight.<br>Out by one, probably.</span><span id="nine">£9</span></p>
+      <div class="low">
+        <p class="bill"><span>Dot Paloma</span><span>Wet Paint Trio</span><span>Night Bus Choir</span></p>
+      </div>
+    </div>
+    <div class="ink" data-pen="brush"></div>
+  </section>
+
+  <section tabindex="0" class="site s4" aria-label="Example site: an architecture studio">
+    <div class="body">
+      <p class="brand"><span>Marl Pike</span><span>Architects</span></p>
+      <h2><span class="word"><i class="strut"></i>Site</span> <span class="sub">first, then the stair.</span></h2>
+      <p class="mid">Slope House is entered from the top. You walk down through it, towards the garden.</p>
+      <div class="low"><div class="draw" id="stair"></div><span class="cat" id="cat">mind the cat</span></div>
+    </div>
+    <div class="ink" data-pen="pencil"></div>
+  </section>
+
+  <section tabindex="0" class="site s5" aria-label="Example site: a bicycle maker">
+    <div class="body">
+      <p class="brand"><span>Mudlark Cycles</span><span id="four">No. 4</span></p>
+      <h2><span class="word"><i class="strut"></i>Look</span> <span class="sub">what we fixed</span></h2>
+      <div class="mid bike">
+        <svg viewBox="0 0 216 132" aria-hidden="true">
+          <g class="sp" id="spokes"></g>
+          <circle cx="43" cy="88" r="41"/><circle cx="173" cy="88" r="41"/>
+          <path d="M43 88 73 38 142 34M73 38 95 90 146 46M95 90H43M66 24 73 38M137 16 146 46 173 88"/>
+          <path d="M54 23h25M137 16h15c9 0 9 12 1 12"/><circle cx="95" cy="90" r="10"/><path d="m95 90 9 17m-6 1h13"/>
+        </svg>
+      </div>
+      <div class="low">
+        <dl>
+          <dt>Brakes</dt><dd>No longer sing in the rain.</dd>
+          <dt>Stand</dt><dd>Holds on cobbles.</dd>
+          <dt>Bell</dt><dd>Louder. Sorry, dogs.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="ink" data-pen="marker"></div>
+  </section>
+</div>
+
+<footer class="cap">
+  <p class="name">Human Ink</p>
+  <p class="what">A small library that draws real pen marks on your web page.</p>
+  <div class="get"><code>npm i human-ink</code><button type="button" id="copy">Copy</button></div>
+  <a href="https://github.com/DhruvilChauahan0210/human-ink">GitHub</a>
+  <span class="sr" role="status" id="said"></span>
+</footer>
+</main>
+</body>
+</html>
