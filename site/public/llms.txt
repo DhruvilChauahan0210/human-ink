@@ -6,7 +6,9 @@
 
 npm install human-ink
 
-Agent skill: npx skills add DhruvilChauahan0210/human-ink
+Agent skill: npx skills add DhruvilChauahan0210/human-ink --skill human-ink
+
+Second skill, red-pen: marks a web page in red pen like a teacher, scores it out of ten, then fixes it. npx skills add DhruvilChauahan0210/human-ink --skill red-pen
 
 ## Use
 
@@ -40,6 +42,7 @@ Use little of it: at most one mark per screen, three to five on a page, and neve
 
 - [README, with every option](https://github.com/DhruvilChauahan0210/human-ink/blob/main/README.md)
 - [Skill for coding agents](https://github.com/DhruvilChauahan0210/human-ink/blob/main/skills/human-ink/SKILL.md)
+- [Red pen skill](https://github.com/DhruvilChauahan0210/human-ink/blob/main/skills/red-pen/SKILL.md)
 - [Examples: HTML, React and Vite, Next.js](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples)
 - [Compared with Rough Notation](https://human-ink.pages.dev/rough-notation)
 - [npm](https://www.npmjs.com/package/human-ink)

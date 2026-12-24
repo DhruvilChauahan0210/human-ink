@@ -24,3 +24,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:site
+      # The red pen ships as it is committed, so what is committed has to be what src/ builds.
+      - run: git diff --exit-code -- skills
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=red-pen

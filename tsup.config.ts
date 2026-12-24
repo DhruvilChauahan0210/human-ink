@@ -24,4 +24,16 @@ export default defineConfig([
       },
     ],
   },
+  // The red pen skill: everything it draws with, in one file with no imports, committed with the skill.
+  {
+    entry: { sheet: 'src/red-pen/sheet.ts' },
+    outDir: 'skills/red-pen/scripts',
+    format: ['iife'],
+    globalName: 'RedPen',
+    outExtension: () => ({ js: '.js' }),
+    target: 'es2020',
+    minify: true,
+    noExternal: [/.*/],
+    loader: { '.woff2': 'dataurl' },
+  },
 ]);

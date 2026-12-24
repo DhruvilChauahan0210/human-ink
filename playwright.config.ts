@@ -30,6 +30,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'library', testMatch: ['library.e2e.ts', 'react.e2e.ts', 'pens.e2e.ts'], use: { baseURL: FIXTURES } },
+    { name: 'red-pen', testMatch: 'red-pen.e2e.ts', timeout: 60_000 },
     // SITE_URL=https://human-ink.pages.dev npx playwright test --project=site
     { name: 'site', testMatch: 'site.e2e.ts', use: { baseURL: process.env.SITE_URL || 'http://localhost:3240' } },
   ],

@@ -64,12 +64,12 @@
   },
   "files": [
     "dist",
-    "skills",
+    "skills/human-ink",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup && node scripts/copy-font.mjs",
+    "build": "tsup && node scripts/copy-font.mjs && node scripts/red-pen-fonts.mjs",
     "dev": "vite site --port 3240 --strictPort",
     "build:site": "vite build site",
     "test": "vitest run",

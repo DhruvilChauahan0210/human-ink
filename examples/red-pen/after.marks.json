@@ -1,0 +1,9 @@
+{
+  "score": { "clear": 2, "specific": 1, "next": 2, "own": 2, "easy": 2 },
+  "remark": "much better!",
+  "marks": [
+    { "find": "tomorrow", "mark": "underline", "note": "now I get it" },
+    { "find": "£60", "note": "no surprises. good" },
+    { "find": "Canal Street", "nth": 2, "note": "what time do you shut?" }
+  ]
+}

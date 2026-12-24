@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mudlark Cycles: bike repairs on Canal Street, ready the next day</title>
+<meta name="description" content="Leave your bike before ten and ride it home tomorrow. Full service £60 for any bike, on Canal Street.">
+<!-- The same invented shop after the red pen. Every fact here comes from the small print of before.html. -->
+<style>
+  @font-face { font-family: Archivo; src: url(archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125% }
+  * { box-sizing: border-box; margin: 0 }
+  body { font: 500 18px/1.5 Archivo, system-ui, sans-serif; background: #f6e81a; color: #14150f }
+  nav { display: flex; align-items: baseline; gap: 34px; padding: 26px 5vw }
+  nav b { margin-right: auto; font-size: 21px; font-weight: 800; font-stretch: 112% }
+  main { position: relative; padding: 5vh 5vw 60px }
+  h1 { max-width: 11.5em; font-size: clamp(44px, 7.1vw, 91px); font-weight: 840; font-stretch: 88%; line-height: .96; letter-spacing: -.025em }
+  .row { display: grid; grid-template-columns: minmax(0, 25em) minmax(0, 1fr); gap: 7vw; align-items: end; margin-top: 44px }
+  .row p { font-size: 20px; line-height: 1.45 }
+  .row p b { font-weight: 800 }
+  .book { display: inline-block; margin-top: 24px; padding: 17px 26px; background: #14150f; color: #f6e81a; font-size: 19px; font-weight: 750; text-decoration: none }
+  svg { width: 100%; max-width: 540px; justify-self: end; fill: none; stroke: #14150f; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
+  svg .sp { stroke-width: .9 }
+  @media (max-width: 760px) { nav { gap: 18px } .row { grid-template-columns: 1fr; gap: 40px } svg { justify-self: start } }
+</style>
+<nav><b>Mudlark Cycles</b><span>Repairs</span><span>Canal Street</span></nav>
+<main>
+  <h1>Leave your bike before ten. Ride it home tomorrow.</h1>
+  <div class="row">
+    <div>
+      <p><b>Full service, £60, any bike.</b> Brakes, gears, both wheels and a wash. Find us on Canal&nbsp;Street.</p>
+      <a class="book" href="#book">Book a repair</a>
+    </div>
+    <svg viewBox="-4 6 224 128" role="img" aria-label="Line drawing of a bicycle">
+      <path class="sp" d="M43 88V47M43 88l29-29M43 88h41M43 88l29 29M43 88v41M43 88l-29 29M43 88H2M43 88 14 59M173 88V47M173 88l29-29M173 88h41M173 88l29 29M173 88v41M173 88l-29 29M173 88h-41M173 88l-29-29"/>
+      <circle cx="43" cy="88" r="41"/><circle cx="173" cy="88" r="41"/>
+      <path d="M43 88 73 38 142 34M73 38 95 90 146 46M95 90H43M66 24 73 38M137 16 146 46 173 88"/>
+      <path d="M54 23h25M137 16h15c9 0 9 12 1 12"/><circle cx="95" cy="90" r="10"/><path d="m95 90 9 17m-6 1h13"/>
+    </svg>
+  </div>
+</main>
+</html>

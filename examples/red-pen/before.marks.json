@@ -1,0 +1,11 @@
+{
+  "score": { "clear": 1, "specific": 0, "next": 1, "own": 0, "easy": 1 },
+  "remark": "see me.",
+  "marks": [
+    { "find": "Elevate", "mark": "strike", "note": "bikes stay on the ground" },
+    { "find": "solutions", "note": "you mean repairs" },
+    { "find": "Get started", "nth": 2, "mark": "none", "note": "started on what?" },
+    { "find": "in no time", "note": "how long?" },
+    { "find": "ready the next day", "mark": "underline", "note": "THIS is your headline!" }
+  ]
+}

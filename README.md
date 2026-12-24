@@ -44,6 +44,30 @@ Or give your coding agent the skill. It covers where ink helps, where it does no
 npx skills add DhruvilChauahan0210/human-ink
 ```
 
+## Red pen
+
+Your coding agent reads your page like a strict teacher, marks it by hand, gives it a score, and then fixes it.
+
+<img src="https://raw.githubusercontent.com/DhruvilChauahan0210/human-ink/main/docs/red-pen.webp" width="100%" alt="Two pages of an invented bike shop. The first, purple and vague, is marked in red pen: Elevate is crossed out, solutions is circled, a line of small print has the note THIS is your headline, and the score is 3 out of 10. The second says: Leave your bike before ten. Ride it home tomorrow. It gets 9 out of 10.">
+
+```sh
+npx skills add DhruvilChauahan0210/human-ink --skill red-pen
+```
+
+Then ask:
+
+```text
+/red-pen localhost:3000
+/red-pen https://example.com, and then fix it
+```
+
+You get a picture, and a web page where the pen writes it out in front of you. With ffmpeg installed you can have a film as well.
+
+- It uses the Chrome, Edge, Brave or Chromium you already have, with an empty profile of its own. Nothing else to install but Node 20, and no keys.
+- Notes go in the empty parts of the page, not over your words. A page with no room gets a margin.
+- The score is five questions, two points each: is it clear, is it specific, is there one next step, is it yours, is it easy to read. [The whole skill](https://github.com/DhruvilChauahan0210/human-ink/blob/main/skills/red-pen/SKILL.md) is one page.
+- When it fixes a page it may use only the facts that are already there. [Both pages above](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples/red-pen) are in the examples.
+
 ## Examples
 
 | | Code | Open in StackBlitz |
