@@ -1,0 +1,6 @@
+:root { --ink: #d4001a }
+body { margin: 0; background: #ffc814; color: #14120c; font: 600 20px/1.4 Arial, sans-serif }
+main { padding: 12vh 8vw }
+h1 { margin: 0; font-size: clamp(42px, 9vw, 128px); line-height: 1.12; letter-spacing: -.055em }
+.price { margin: 2.2em 0 calc(1em + 130px); font-size: clamp(24px, 3.4vw, 46px); letter-spacing: -.03em }
+button { padding: .8em 1.2em; border: 0; background: #14120c; color: #ffc814; font: inherit; cursor: pointer }

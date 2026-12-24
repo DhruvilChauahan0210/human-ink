@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tomato soup, corrected</title>
+<!-- The handwriting. Only needed for notes. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/human-ink@0.2/dist/hand.css">
+<style>
+  :root { --ink: #1c44c4 }
+  body { margin: 0; padding: 12vh 8vw 40vh; background: #f6d9cf; color: #33120c; font: 24px/1.5 Georgia, serif }
+  h1 { margin: 0 0 .5em; font-size: clamp(52px, 11vw, 150px); font-weight: 400; line-height: 1; letter-spacing: -.04em }
+  ul { margin: 0; padding: 0; list-style: none; font-size: clamp(26px, 4vw, 44px); line-height: 1.75 }
+  p { max-width: 24em; margin: 50vh 0 0 }
+</style>
+</head>
+<body>
+  <h1>Tomato soup</h1>
+  <ul>
+    <li>1 kg ripe tomatoes</li>
+    <li>garlic, <span data-ink="strike" data-ink-note="six!" data-ink-size="40">two cloves</span></li>
+    <li>a glass of olive oil</li>
+  </ul>
+
+  <!-- This one is below the first screen, so the scroll draws it. -->
+  <p>Roast it all at 200 degrees until the edges go black. Blend. <span data-ink="underline">Taste it before you add salt.</span></p>
+
+  <script type="module">
+    import { inkAll } from 'https://esm.sh/human-ink@0.2';
+    inkAll();
+  </script>
+</body>
+</html>
