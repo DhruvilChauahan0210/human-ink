@@ -160,3 +160,4 @@
     #ink-switch:focus-visible { outline-offset: 2px }
   }
 }
+#hero[data-bare] :is(#hero-pie, #hero-addr, #hero-cat) { color: transparent }

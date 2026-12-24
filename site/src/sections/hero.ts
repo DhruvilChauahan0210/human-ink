@@ -60,6 +60,8 @@ function lay() {
   parts.forEach((p) => p.ink?.remove());
   marks?.forEach((m) => m.remove());
   marks = undefined;
+  // The notes to be handwritten stay out of sight until there is ink for them.
+  $('#hero').setAttribute('data-bare', '');
   const stage = $('#hero .stage');
   const [W, H] = [stage.clientWidth, stage.clientHeight];
   const [up, u] = [tall(), unit()];
@@ -76,6 +78,7 @@ function lay() {
   });
 }
 function small() {
+  $('#hero').removeAttribute('data-bare');
   const u = unit();
   return tall() ? [] : [
     write('#hero-pie', { pen: 'chalk', color: 'var(--paint)', draw: 'manual' }),
