@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human Ink and Rough Notation, compared</title>
+<meta name="description" content="Two small libraries that draw hand-made marks on a web page, running side by side on the same words. What each does better, their sizes, and how to move from one to the other.">
+<link rel="canonical" href="https://human-ink.pages.dev/rough-notation">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Human Ink">
+<meta property="og:title" content="Human Ink and Rough Notation, compared">
+<meta property="og:description" content="Both libraries on the same words, what each does better, and how to move from one to the other.">
+<meta property="og:image" content="https://human-ink.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five websites side by side. Together they say: make your next site look. The last word, human, is written across all of them in chalk, ink, paint, pencil and marker.">
+<meta property="og:url" content="https://human-ink.pages.dev/rough-notation">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/touch-icon.png">
+</head>
+<body class="vs">
+<a class="skip" href="#table">Skip to the comparison</a>
+<header class="bar">
+  <a class="name" href="/">Human Ink</a>
+  <a class="link" href="https://github.com/DhruvilChauahan0210/human-ink">GitHub</a>
+</header>
+<main>
+<section id="same" data-pen="fountain" aria-labelledby="title">
+  <div class="top">
+    <h1 id="title">Human Ink <i>and</i> Rough Notation</h1>
+    <p>Two libraries that mark up a web page by hand. Rough Notation came first, in 2020, and Human Ink owes it the idea. Here are both, live, on the same note and in the same colours.</p>
+  </div>
+  <div class="pair">
+    <article class="sheet" id="rough">
+      <h2>Rough Notation</h2>
+      <!-- include: note -->
+    </article>
+    <article class="sheet" id="human">
+      <h2>Human Ink</h2>
+      <!-- include: note -->
+    </article>
+  </div>
+  <div class="tools">
+    <button type="button" class="solid" id="again">Draw both again</button>
+    <button type="button" class="link" id="push" aria-pressed="false">Add a line at the top</button>
+    <p id="told">Then see whose marks keep up with their words.</p>
+  </div>
+</section>
+
+<section id="pens" aria-labelledby="pens-title">
+  <h2 id="pens-title" class="sr">The six pens of Human Ink</h2>
+  <ul>
+    <li data-pen="ink"><span>ink</span></li>
+    <li data-pen="fountain"><span>fountain</span></li>
+    <li data-pen="pencil"><span>pencil</span></li>
+    <li data-pen="marker"><span>marker</span></li>
+    <li data-pen="brush"><span>brush</span></li>
+    <li data-pen="chalk"><span>chalk</span></li>
+  </ul>
+  <p>Rough Notation has one line, sketched by Rough.js. Human Ink has six pens.</p>
+</section>
+
+<section id="table" aria-labelledby="table-title">
+  <h2 id="table-title">Where they differ</h2>
+  <table role="table">
+    <thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">Rough Notation 0.5.1</th><th role="columnheader" scope="col">Human Ink 0.2.0</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th role="rowheader" scope="row">Size</th><td role="cell"><b id="small">4.0 kB</b></td><td role="cell"><b>12.2 kB</b> for one mark, <b>15.6 kB</b> for everything. The handwriting is a 15 kB font, fetched only if a note uses it.</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Marks</th><td role="cell">Underline, circle, box, highlight, strike, cross, bracket</td><td role="cell">The same seven</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Arrows and notes</th><td role="cell">No</td><td role="cell">Arrows between two elements, and handwritten notes</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">When it draws</th><td role="cell">When you call <code>show()</code></td><td role="cell">With the scroll. Or when it comes into view, or when you say</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">One after another</th><td role="cell"><code>annotationGroup()</code> does it for you</td><td role="cell">You give each mark a <code>delay</code></td></tr>
+      <tr role="row"><th role="rowheader" scope="row">From HTML alone</th><td role="cell">No</td><td role="cell"><code>data-ink="circle"</code></td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Frameworks</th><td role="cell">Other people have made wrappers for React, Vue, Svelte, Angular and web components</td><td role="cell">React, in the package. Nothing for the others yet</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Right to left</th><td role="cell">An <code>rtl</code> option</td><td role="cell">Not yet</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">If words move</th><td role="cell">Redraws when the words or the window change size. If they are only pushed along, call <code>show()</code> again</td><td role="cell">Follows them</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Reduced motion</th><td role="cell">Animates anyway, unless you set <code>animate: false</code></td><td role="cell">Shows the marks finished</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Dependencies</th><td role="cell">None to install</td><td role="cell">One, svg-scroll-draw, by the same author</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Track record</th><td role="cell">Out since May 2020, and downloaded 141,899 times from npm in the week to 22 December 2026</td><td role="cell">Out since December 2026. You would be early</td></tr>
+    </tbody>
+  </table>
+  <p class="fine">Sizes are minified with esbuild and gzipped, the same way for both, on 24 December 2026. The rest is from each library's README and code. Both are MIT licensed. Something wrong? <a href="https://github.com/DhruvilChauahan0210/human-ink/issues">Tell us</a>.</p>
+</section>
+
+<section id="pick" data-pen="marker" aria-labelledby="pick-title">
+  <h2 id="pick-title" class="sr">Which one to use</h2>
+  <div>
+    <h3>Use Rough Notation if</h3>
+    <ul>
+      <li>seven marks are enough and every kilobyte counts</li>
+      <li>you want the one that has been in use for years</li>
+      <li>you need a Vue, Svelte or Angular wrapper today</li>
+      <li>your text runs right to left</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Use Human Ink if</h3>
+    <ul>
+      <li>you want to say something in the margin, with an arrow</li>
+      <li>the marks should draw as people scroll</li>
+      <li>the line should look like a real pen, and you care which</li>
+      <li>an agent builds your pages and needs to know <a href="https://github.com/DhruvilChauahan0210/human-ink/blob/main/skills/human-ink/SKILL.md">when to stop</a></li>
+    </ul>
+  </div>
+</section>
+
+<section id="move" data-pen="chalk" aria-labelledby="move-title">
+  <h2 id="move-title">Moving over</h2>
+  <div class="codes">
+    <figure><figcaption>Rough Notation</figcaption><pre><code>import { annotate } from 'rough-notation';
+
+const a = annotate(el, {
+  type: 'underline',
+  color: 'red',
+});
+a.show();</code></pre></figure>
+    <figure><figcaption>Human Ink</figcaption><pre><code>import { underline } from 'human-ink';
+
+underline(el, { color: 'red' });</code></pre></figure>
+  </div>
+  <p><code>color</code>, <code>padding</code>, <code>multiline</code> and <code>brackets</code> keep their names. <code>strokeWidth</code> becomes <code>width</code>, <code>animationDuration</code> becomes <code>duration</code> and <code>iterations</code> becomes <code>passes</code>.</p>
+</section>
+</main>
+<footer class="end">
+  <a class="star" href="https://github.com/DhruvilChauahan0210/human-ink">Star it on GitHub</a>
+  <p><code>npm i human-ink</code> <button class="link" type="button" data-copy="npm i human-ink" aria-label="Copy npm i human-ink"><span data-label>Copy</span></button></p>
+  <p>Rough Notation is by Preet Shihn: <a href="https://roughnotation.com">website</a>, <a href="https://github.com/rough-stuff/rough-notation">code</a>.</p>
+  <p>From the same maker: <a href="https://svg-scroll-draw.pages.dev">svg-scroll-draw</a>.</p>
+</footer>
+<p class="sr" id="say" role="status"></p>
+<script type="module" src="/src/rough-notation.ts"></script>
+</body>
+</html>

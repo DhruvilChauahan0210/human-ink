@@ -26,7 +26,8 @@ const first: Plugin = {
   apply: 'build',
   transformIndexHtml: {
     order: 'post',
-    handler: (html, { bundle }) => {
+    handler: (html, { bundle, path }) => {
+      if (path != '/index.html') return;
       const files = Object.keys(bundle ?? {});
       const tags = OPENING.flatMap((want) => {
         const found = files.filter((f) => want.test(f.split('/').pop()!));
@@ -43,7 +44,7 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   plugins: [include, first],
   resolve: { alias: { 'human-ink': at('../src/index.ts') } },
-  build: { outDir: at('./dist'), emptyOutDir: true, target: 'es2022' },
+  build: { outDir: at('./dist'), emptyOutDir: true, target: 'es2022', rollupOptions: { input: [at('./index.html'), at('./rough-notation.html')] } },
   // NO_HMR: for taking pictures while someone else edits.
   server: { fs: { allow: [at('..')] }, hmr: process.env.NO_HMR ? false : undefined },
 });

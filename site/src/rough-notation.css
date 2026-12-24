@@ -1,0 +1,82 @@
+/* The comparison page. Same grounds, inks and typefaces as the front page (base.css). */
+.vs { --ink-font: 'Nanum Pen Script', cursive }
+.vs .bar { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 var(--side) }
+.vs .bar .name { font-weight: 800; font-size: 1.25em; letter-spacing: -.02em; text-decoration: none }
+
+#same { font-family: var(--face); padding: calc(40 * var(--u)) var(--side) calc(36 * var(--u)) }
+#same .top { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: calc(64 * var(--u)) }
+#same h1 { font: 500 calc(92 * var(--u))/.94 var(--face); letter-spacing: -.045em; text-wrap: balance }
+#same h1 i { font-weight: 300 }
+#same .top p { font: 500 var(--ui)/1.45 var(--voice); max-width: 34em; padding-bottom: .5em }
+#same .pair { display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); margin-top: calc(40 * var(--u)) }
+#same .sheet { position: relative; border-top: 2px solid; padding-top: calc(12 * var(--u)) }
+#same h2 { font: 700 var(--ui)/1.4 var(--voice) }
+#same .note { margin-top: calc(10 * var(--u)); font-size: calc(35 * var(--u)); line-height: 1.84; letter-spacing: -.02em }
+#same .note span { white-space: nowrap }
+#same .two { display: inline-block; line-height: 1.25; margin: calc(14 * var(--u)) 0 0 calc(22 * var(--u)) }
+#same .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px calc(30 * var(--u)); margin-top: calc(44 * var(--u)); font: 500 var(--ui)/1.4 var(--voice) }
+#same .tools .link { min-height: 44px }
+
+#pens ul { display: grid; grid-template-columns: repeat(6, 1fr) }
+#pens li { display: grid; place-items: center; height: calc(250 * var(--u)); background: var(--ground); color: var(--head); font: 400 calc(48 * var(--u))/1 var(--face); letter-spacing: -.03em }
+#pens [data-pen='ink'] { --ground: #fff; --head: #111; --paint: #de2d17; --face: 'Hanken Grotesk Variable', Arial, sans-serif; font-weight: 800 }
+#pens [data-pen='marker'] { font-weight: 900 }
+#pens [data-pen='brush'] { letter-spacing: 0; text-transform: uppercase }
+#pens p { padding: calc(22 * var(--u)) var(--side); font-weight: 700 }
+
+#table { padding: calc(56 * var(--u)) var(--side) calc(64 * var(--u)) }
+#table h2, #move h2 { font: 800 calc(64 * var(--u))/1 var(--voice); letter-spacing: -.04em }
+#table table { width: 100%; margin-top: calc(28 * var(--u)); border-collapse: collapse; table-layout: fixed; text-align: left }
+#table tr { border-bottom: 1.5px solid #111 }
+#table thead tr { border-bottom-width: 4px }
+#table th, #table td { padding: .85em 1.6em .85em 0; vertical-align: baseline; font-weight: 500 }
+#table th { font-weight: 800 }
+#table thead td, #table tbody th { width: 19% }
+#table td b { font-weight: 800 }
+#table code, #move p code, .end code { font-size: .92em; white-space: nowrap }
+#table .fine { margin-top: 1.4em; max-width: 52em; font-size: var(--small) }
+
+#pick { display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); padding: calc(56 * var(--u)) var(--side) calc(60 * var(--u)) }
+#pick h3 { font: 900 calc(46 * var(--u))/1 var(--face); letter-spacing: -.045em }
+#pick ul { margin-top: calc(22 * var(--u)) }
+#pick li { padding: .55em 0; border-top: 2px solid; font: 600 calc(21 * var(--u))/1.35 var(--face); letter-spacing: -.01em }
+
+#move { padding: calc(56 * var(--u)) var(--side) calc(60 * var(--u)) }
+#move h2 { font: 400 calc(80 * var(--u))/1 var(--face); color: var(--head); letter-spacing: -.02em }
+#move figure { min-width: 0 }
+#move .codes { display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); margin: calc(30 * var(--u)) 0 }
+#move figcaption { font-weight: 700; margin-bottom: .6em }
+#move pre { font-size: max(13px, calc(18 * var(--u))); line-height: 1.6; overflow-x: auto }
+#move p { max-width: 52em }
+
+.end { display: grid; grid-template-columns: auto 1fr auto auto; align-items: baseline; gap: calc(12 * var(--u)) calc(30 * var(--u)); padding: calc(26 * var(--u)) var(--side); background: #ffc9b0; color: #0f3a2b }
+.end .star { white-space: nowrap; font: 400 calc(42 * var(--u))/1.1 Caprasimo, Georgia, serif; letter-spacing: -.015em; text-decoration-thickness: .06em; text-underline-offset: .13em }
+.end .link { min-height: 44px; margin-left: .5em }
+.end p { white-space: nowrap }
+
+@media (min-aspect-ratio: 1/1) and (max-width: 1260px) { .end { grid-template-columns: auto 1fr } .end p { justify-self: end } }
+@media (max-aspect-ratio: 1/1) {
+  #same .top, #same .pair, #pick, #move .codes { grid-template-columns: 1fr }
+  #same .top { gap: calc(18 * var(--u)) }
+  #same h1 { font-size: calc(56 * var(--u)) }
+  #same .pair { gap: calc(34 * var(--u)) }
+  #same .note { font-size: calc(23.5 * var(--u)) }
+  #pens ul { grid-template-columns: 1fr 1fr 1fr }
+  #pens li { height: calc(130 * var(--u)); font-size: calc(27 * var(--u)) }
+  #table h2 { font-size: calc(40 * var(--u)) }
+  #table thead td { display: none }
+  #table table, #table thead, #table tbody { display: block }
+  #table tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; padding: .8em 0 }
+  #table thead tr { position: sticky; top: 0; z-index: 2; background: #fff }
+  #table th, #table td { padding: 0 }
+  #table tbody th { grid-column: 1 / -1; width: auto; margin-bottom: .25em }
+  #pick { gap: calc(40 * var(--u)) }
+  #pick h3 { font-size: calc(32 * var(--u)) }
+  #pick li { font-size: calc(17 * var(--u)) }
+  #move h2 { font-size: calc(48 * var(--u)) }
+  #move .codes { gap: calc(26 * var(--u)) }
+  #move pre { font-size: 13.5px }
+  .end { grid-template-columns: 1fr }
+  .end p { white-space: normal }
+  .end .star { font-size: calc(36 * var(--u)) }
+}

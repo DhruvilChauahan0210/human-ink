@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://human-ink.pages.dev/sitemap.xml

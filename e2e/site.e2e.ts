@@ -183,3 +183,48 @@ test('the line starts before the rest of the page is made ready, and a reader wh
   await page.waitForSelector('html[data-ready]', { state: 'attached', timeout: 2500 });
   expect(await page.locator('[data-later]').count()).toBe(0);
 });
+
+for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+  test(`${width}x${height}: the comparison with Rough Notation fits, and all its ink is drawn`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, './rough-notation');
+    await toFoot(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    const drawn = (s: string) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.querySelector('path[d]:not([d=""])')).length, s);
+    await expect.poll(() => drawn('#human svg.human-ink'), { timeout: 9000 }).toBe(7);
+    expect(await drawn('#rough svg.rough-annotation')).toBe(7);
+    // Six pens, the circle in the table and the arrow of its note.
+    await expect.poll(() => drawn(':is(#pens, #table) svg.human-ink')).toBe(8);
+  });
+}
+
+test('what the comparison says about words that move is true', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, './rough-notation');
+  await page.locator('#same .pair').scrollIntoViewIfNeeded();
+  /** How far the middle of the circle is from the middle of its word. */
+  const off = (side: string) => page.evaluate((s) => {
+    const word = document.querySelector(`${s} [data-type="circle"]`)!;
+    const mid = (r: DOMRect[]) => (Math.min(...r.map((q) => q.top)) + Math.max(...r.map((q) => q.bottom))) / 2;
+    const ink = [...word.parentElement!.querySelectorAll('svg path')].map((p) => p.getBoundingClientRect());
+    return ink.length ? Math.abs(mid(ink) - mid([word.getBoundingClientRect()])) : 999;
+  }, side);
+  for (const side of ['#rough', '#human']) await expect.poll(() => off(side)).toBeLessThan(12);
+  // Rough Notation measures once more, 400 ms after it starts.
+  await page.waitForTimeout(700);
+  await page.locator('#push').click();
+  await page.waitForTimeout(700);
+  expect(await off('#human')).toBeLessThan(12);
+  expect(await off('#rough')).toBeGreaterThan(30);
+  await page.locator('#again').click();
+  await expect.poll(() => off('#rough')).toBeLessThan(12);
+});
+
+test('search engines find every page, and only pages that exist', async ({ request }) => {
+  expect(await (await request.get('./robots.txt')).text()).toContain('Sitemap: https://human-ink.pages.dev/sitemap.xml');
+  const pages = [...(await (await request.get('./sitemap.xml')).text()).matchAll(/<loc>https:\/\/human-ink\.pages\.dev(.*?)<\/loc>/g)].map((m) => m[1]);
+  expect(pages).toEqual(['/', '/rough-notation']);
+  for (const p of pages) expect(await (await request.get(p)).text(), p).toContain(`<link rel="canonical" href="https://human-ink.pages.dev${p}">`);
+  const data = (await (await request.get('/')).text()).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1];
+  expect(JSON.parse(data)['@type']).toBe('SoftwareSourceCode');
+});

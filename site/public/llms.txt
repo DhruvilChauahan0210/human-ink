@@ -1,0 +1,45 @@
+# Human Ink
+
+> Hand-drawn circles, underlines, highlights, arrows and handwritten notes for web pages, drawn as the page scrolls. A small TypeScript library (npm: human-ink) and a skill for coding agents. MIT licensed.
+
+## Install
+
+npm install human-ink
+
+Agent skill: npx skills add DhruvilChauahan0210/human-ink
+
+## Use
+
+HTML:
+
+    <span data-ink="circle" data-ink-note="cake is extra" data-ink-side="right">free</span>
+    <script type="module">
+      import 'human-ink/hand.css';
+      import { inkAll } from 'human-ink';
+      inkAll();
+    </script>
+
+JavaScript:
+
+    import 'human-ink/hand.css';
+    import { circle, underline, arrow, note } from 'human-ink';
+    circle('#price');
+    note('#price', 'cake is extra', { side: 'right' });
+    arrow('#plan', '#buy');
+
+React and Next.js:
+
+    import { Ink } from 'human-ink/react';
+    <Ink type="circle" note="cake is extra" side="right">free</Ink>
+
+Marks: circle, underline, highlight, box, bracket, strike, cross. Pens: ink (default), fountain, pencil, marker, brush, chalk. Import human-ink/hands.css instead of hand.css when notes use a pen other than ink.
+
+Use little of it: at most one mark per screen, three to five on a page, and never invent a fact for a note.
+
+## Links
+
+- [README, with every option](https://github.com/DhruvilChauahan0210/human-ink/blob/main/README.md)
+- [Skill for coding agents](https://github.com/DhruvilChauahan0210/human-ink/blob/main/skills/human-ink/SKILL.md)
+- [Examples: HTML, React and Vite, Next.js](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples)
+- [Compared with Rough Notation](https://human-ink.pages.dev/rough-notation)
+- [npm](https://www.npmjs.com/package/human-ink)
