@@ -50,7 +50,7 @@ npx skills add DhruvilChauahan0210/human-ink
 |---|---|---|
 | Plain HTML | [examples/html](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples/html) | [Run it](https://stackblitz.com/github/DhruvilChauahan0210/human-ink/tree/main/examples/html) |
 | React and Vite | [examples/react-vite](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples/react-vite) | [Run it](https://stackblitz.com/github/DhruvilChauahan0210/human-ink/tree/main/examples/react-vite) |
-| Next.js | [examples/nextjs](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples/nextjs) | [Run it](https://stackblitz.com/github/DhruvilChauahan0210/human-ink/tree/main/examples/nextjs) |
+| Next.js | [examples/nextjs](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples/nextjs) | `npm install`, then `npm run dev` |
 
 ## Use it
 
