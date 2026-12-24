@@ -1,10 +1,36 @@
-![Five invented websites side by side, with the word human written across all of them in chalk, fountain pen, brush, pencil and marker](https://raw.githubusercontent.com/DhruvilChauahan0210/human-ink/main/docs/human-ink.png)
+<a href="https://human-ink.pages.dev">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DhruvilChauahan0210/human-ink/main/docs/human-ink.png">
+    <img src="https://raw.githubusercontent.com/DhruvilChauahan0210/human-ink/main/docs/human-ink.webp" width="100%" alt="Five invented websites side by side, while the word human is written across all of them in chalk, fountain pen, brush, pencil and marker">
+  </picture>
+</a>
 
 # Human Ink
 
-Make your next site look human. Circles, underlines, arrows and handwritten notes that draw themselves as the page scrolls.
+Circles, underlines, arrows and handwritten notes for your web page, drawn with a pen as the page scrolls.
 
-[See it on a page](https://human-ink.pages.dev)
+[See it on a page](https://human-ink.pages.dev) · [Examples](#examples) · [Compared with Rough Notation](https://human-ink.pages.dev/rough-notation)
+
+## Try it
+
+Save this as `index.html` and open it. There is nothing to install.
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/human-ink@0.2/dist/hand.css">
+
+<h1 style="margin: 25vh 10vw; font: 700 12vmin/1.5 system-ui">
+  Coffee is<br>
+  <span data-ink="circle" data-ink-note="cake is extra">free</span>
+</h1>
+
+<script type="module">
+  import { inkAll } from 'https://esm.sh/human-ink@0.2';
+  inkAll();
+</script>
+```
 
 ## Install
 
@@ -17,6 +43,14 @@ Or give your coding agent the skill. It covers where ink helps, where it does no
 ```sh
 npx skills add DhruvilChauahan0210/human-ink
 ```
+
+## Examples
+
+| | Code | Open in StackBlitz |
+|---|---|---|
+| Plain HTML | [examples/html](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples/html) | [Run it](https://stackblitz.com/github/DhruvilChauahan0210/human-ink/tree/main/examples/html) |
+| React and Vite | [examples/react-vite](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples/react-vite) | [Run it](https://stackblitz.com/github/DhruvilChauahan0210/human-ink/tree/main/examples/react-vite) |
+| Next.js | [examples/nextjs](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples/nextjs) | [Run it](https://stackblitz.com/github/DhruvilChauahan0210/human-ink/tree/main/examples/nextjs) |
 
 ## Use it
 
@@ -32,15 +66,7 @@ npx skills add DhruvilChauahan0210/human-ink
 </script>
 ```
 
-`data-ink-pen` picks a pen, `data-ink-color` sets the colour and `data-ink-size` the size of the note. Without a bundler, load both files from a CDN:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/human-ink/dist/hand.css">
-<script type="module">
-  import { inkAll } from 'https://esm.sh/human-ink';
-  inkAll();
-</script>
-```
+`data-ink-pen` picks a pen, `data-ink-color` sets the colour and `data-ink-size` the size of the note. This one needs a bundler such as Vite; the page under [Try it](#try-it) does not.
 
 ### In JavaScript
 
@@ -163,6 +189,10 @@ Each mark is a path laid over your element, turned into the outline a pen would 
 
 - Built on [svg-scroll-draw](https://github.com/DhruvilChauahan0210/ink-scroll), by the same author. Its scroll engine moves the pen.
 - The handwriting is [Nanum Pen Script](https://fonts.google.com/specimen/Nanum+Pen+Script). The other pens write in [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore), [Long Cang](https://fonts.google.com/specimen/Long+Cang) and [Zhi Mang Xing](https://fonts.google.com/specimen/Zhi+Mang+Xing). All are under the SIL Open Font License 1.1.
-- The idea of sketched annotations on the web owes a lot to [Rough Notation](https://github.com/rough-stuff/rough-notation).
+- The idea of sketched annotations on the web owes a lot to [Rough Notation](https://github.com/rough-stuff/rough-notation). [How the two differ](https://human-ink.pages.dev/rough-notation).
+
+## From the same maker
+
+[svg-scroll-draw](https://svg-scroll-draw.pages.dev) draws any SVG as you scroll ([code](https://github.com/DhruvilChauahan0210/ink-scroll)).
 
 MIT licensed.
