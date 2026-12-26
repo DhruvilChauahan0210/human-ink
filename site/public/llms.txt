@@ -44,5 +44,5 @@ Use little of it: at most one mark per screen, three to five on a page, and neve
 - [Skill for coding agents](https://github.com/DhruvilChauahan0210/human-ink/blob/main/skills/human-ink/SKILL.md)
 - [Red pen skill](https://github.com/DhruvilChauahan0210/human-ink/blob/main/skills/red-pen/SKILL.md)
 - [Examples: HTML, React and Vite, Next.js](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples)
-- [Compared with Rough Notation](https://human-ink.pages.dev/rough-notation)
+- [Compared with Rough Notation](https://human-ink-ui.vercel.app/rough-notation)
 - [npm](https://www.npmjs.com/package/human-ink)

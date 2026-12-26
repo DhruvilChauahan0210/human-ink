@@ -2,9 +2,8 @@ name: Publish
 
 # Runs on every push or merge to main.
 #
-# Site: builds and deploys to Cloudflare Pages (human-ink.pages.dev). Needs the
-#   secret CLOUDFLARE_API_TOKEN (permission: Account > Cloudflare Pages > Edit)
-#   and the variable CLOUDFLARE_ACCOUNT_ID.
+# Site: not here. Vercel builds main by itself (vercel.json) and serves it at
+#   human-ink-ui.vercel.app.
 # npm: publishes only when "version" in package.json is not on npm yet, then
 #   tags it and creates the GitHub release. To release, bump the version and
 #   merge. It uses npm trusted publishing, so there is no npm token: on
@@ -25,36 +24,6 @@ permissions:
   contents: read
 
 jobs:
-  site:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-    steps:
-      - name: Check the Cloudflare token is set
-        id: token
-        run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::CLOUDFLARE_API_TOKEN is not set, so the site was not deployed."
-          fi
-      - if: steps.token.outputs.ready
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - if: steps.token.outputs.ready
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-      - if: steps.token.outputs.ready
-        run: npm ci && npm run typecheck && npm test && npm run build && npm run build:site
-      - if: steps.token.outputs.ready
-        run: npx --yes wrangler@4.177.0 pages deploy site/dist --project-name human-ink --branch main --commit-hash "$GITHUB_SHA"
-
   npm:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

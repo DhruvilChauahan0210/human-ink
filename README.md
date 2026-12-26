@@ -1,4 +1,4 @@
-<a href="https://human-ink.pages.dev">
+<a href="https://human-ink-ui.vercel.app">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DhruvilChauahan0210/human-ink/main/docs/human-ink.png">
     <img src="https://raw.githubusercontent.com/DhruvilChauahan0210/human-ink/main/docs/human-ink.webp" width="100%" alt="Five invented websites side by side, while the word human is written across all of them in chalk, fountain pen, brush, pencil and marker">
@@ -9,7 +9,7 @@
 
 Circles, underlines, arrows and handwritten notes for your web page, drawn with a pen as the page scrolls.
 
-[See it on a page](https://human-ink.pages.dev) · [Examples](#examples) · [Compared with Rough Notation](https://human-ink.pages.dev/rough-notation)
+[See it on a page](https://human-ink-ui.vercel.app) · [Examples](#examples) · [Compared with Rough Notation](https://human-ink-ui.vercel.app/rough-notation)
 
 ## Try it
 
@@ -213,10 +213,10 @@ Each mark is a path laid over your element, turned into the outline a pen would 
 
 - Built on [svg-scroll-draw](https://github.com/DhruvilChauahan0210/ink-scroll), by the same author. Its scroll engine moves the pen.
 - The handwriting is [Nanum Pen Script](https://fonts.google.com/specimen/Nanum+Pen+Script). The other pens write in [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore), [Long Cang](https://fonts.google.com/specimen/Long+Cang) and [Zhi Mang Xing](https://fonts.google.com/specimen/Zhi+Mang+Xing). All are under the SIL Open Font License 1.1.
-- The idea of sketched annotations on the web owes a lot to [Rough Notation](https://github.com/rough-stuff/rough-notation). [How the two differ](https://human-ink.pages.dev/rough-notation).
+- The idea of sketched annotations on the web owes a lot to [Rough Notation](https://github.com/rough-stuff/rough-notation). [How the two differ](https://human-ink-ui.vercel.app/rough-notation).
 
 ## From the same maker
 
-[svg-scroll-draw](https://svg-scroll-draw.pages.dev) draws any SVG as you scroll ([code](https://github.com/DhruvilChauahan0210/ink-scroll)).
+[svg-scroll-draw](https://svg-scroll-draw.vercel.app) draws any SVG as you scroll ([code](https://github.com/DhruvilChauahan0210/ink-scroll)).
 
 MIT licensed.
