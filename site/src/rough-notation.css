@@ -25,7 +25,7 @@
 #pens p { padding: calc(22 * var(--u)) var(--side); font-weight: 700 }
 
 #table { padding: calc(56 * var(--u)) var(--side) calc(64 * var(--u)) }
-#table h2, #move h2 { font: 800 calc(64 * var(--u))/1 var(--voice); letter-spacing: -.04em }
+#table h2, #asked h2, #move h2 { font: 800 calc(64 * var(--u))/1 var(--voice); letter-spacing: -.04em }
 #table table { width: 100%; margin-top: calc(28 * var(--u)); border-collapse: collapse; table-layout: fixed; text-align: left }
 #table tr { border-bottom: 1.5px solid #111 }
 #table thead tr { border-bottom-width: 4px }
@@ -33,8 +33,22 @@
 #table th { font-weight: 800 }
 #table thead td, #table tbody th { width: 19% }
 #table td b { font-weight: 800 }
-#table code, #move p code, .end code { font-size: .92em; white-space: nowrap }
+#table code, #asked code, #move p code, .end code { font-size: .92em; white-space: nowrap }
 #table .fine { margin-top: 1.4em; max-width: 52em; font-size: var(--small) }
+
+#asked { padding: 0 var(--side) calc(64 * var(--u)) }
+#asked > p { max-width: 40em; margin-top: calc(18 * var(--u)) }
+#asked table { width: 100%; margin-top: calc(28 * var(--u)); border-collapse: collapse; table-layout: fixed; text-align: left }
+#asked tr { border-bottom: 1.5px solid #111 }
+#asked thead tr { border-bottom-width: 4px }
+#asked th, #asked td { padding: .85em 1.6em .85em 0; vertical-align: baseline; font-weight: 500 }
+#asked th { font-weight: 800 }
+#asked thead th:nth-child(1) { width: 25% }
+#asked thead th:nth-child(2) { width: 19% }
+#asked td code { white-space: normal; overflow-wrap: anywhere }
+#asked a { font-weight: 700; text-underline-offset: .22em }
+#asked h3 { margin-top: calc(40 * var(--u)); font-size: 1em; font-weight: 800 }
+#asked li { max-width: 52em; margin-top: .5em }
 
 #pick { display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); padding: calc(56 * var(--u)) var(--side) calc(60 * var(--u)) }
 #pick h3 { font: 900 calc(46 * var(--u))/1 var(--face); letter-spacing: -.045em }
@@ -70,6 +84,13 @@
   #table thead tr { position: sticky; top: 0; z-index: 2; background: #fff }
   #table th, #table td { padding: 0 }
   #table tbody th { grid-column: 1 / -1; width: auto; margin-bottom: .25em }
+  #asked h2 { font-size: calc(40 * var(--u)) }
+  #asked table, #asked tbody { display: block }
+  #asked thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  #asked tbody tr { display: grid; grid-template-columns: 1fr auto; column-gap: 18px; padding: .8em 0 }
+  #asked tbody tr:first-child { border-top: 4px solid #111 }
+  #asked tbody th, #asked tbody td { padding: 0 }
+  #asked tbody td:last-child { grid-column: 1 / -1; margin-top: .25em }
   #pick { gap: calc(40 * var(--u)) }
   #pick h3 { font-size: calc(32 * var(--u)) }
   #pick li { font-size: calc(17 * var(--u)) }

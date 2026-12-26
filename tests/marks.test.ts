@@ -1,6 +1,20 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import * as h from '../src/index';
+import * as lib from '../src/index';
 import { drawn, inks, layout, motion, page, place, wait } from './dom';
+
+/** The library, keeping what it makes: a mark left alive would run its timers after the page is gone. */
+const made: lib.Ink[] = [];
+const h = new Proxy({ ...lib }, {
+  get(t, k) {
+    const f = Reflect.get(t, k);
+    if (typeof f != 'function') return f;
+    return (...a: unknown[]) => {
+      const out = f(...a);
+      made.push(...[out].flat().filter((i) => i?.remove));
+      return out;
+    };
+  },
+});
 
 let $: ReturnType<typeof page>;
 const M = { draw: 'manual' } as const;
@@ -14,6 +28,7 @@ beforeEach(() => {
   place($('#b'), 400, 300, 60, 24);
 });
 afterEach(() => {
+  made.splice(0).forEach((i) => i.remove());
   h.setInk(true, 0);
   vi.restoreAllMocks();
 });
@@ -144,6 +159,93 @@ describe('drawing', () => {
     await wait(40);
     expect(d()).not.toBe(was);
     expect(d()).toBeTruthy();
+  });
+});
+
+describe('onDone', () => {
+  test('once, when it is drawn to the end, and not again', async () => {
+    const onDone = vi.fn();
+    const a = h.circle('#a', { duration: 30, onDone });
+    expect(onDone).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
+    a.replay();
+    await wait(120);
+    a.seek(0);
+    a.seek(1);
+    await wait(0);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    a.remove();
+  });
+
+  test('for a whole note, an arrow and writing too', async () => {
+    const onDone = vi.fn();
+    const all = [h.note('#a', 'one\ntwo', { ...M, onDone }), h.arrow('#a', '#b', { ...M, onDone }), h.write('#b', { ...M, onDone })];
+    all.forEach((i) => i.seek(0.99));
+    await wait(0);
+    expect(onDone).not.toHaveBeenCalled();
+    all.forEach((i) => i.seek(1));
+    await wait(0);
+    expect(onDone).toHaveBeenCalledTimes(3);
+    all.forEach((i) => i.remove());
+  });
+
+  test('not when it is removed, printed, hidden or switched off', async () => {
+    const onDone = vi.fn();
+    h.circle('#a', { duration: 30, onDone }).remove();
+    const b = h.circle('#b', { ...M, onDone });
+    dispatchEvent(new Event('beforeprint'));
+    dispatchEvent(new Event('afterprint'));
+    h.setInk(false, 0);
+    b.seek(1);
+    b.hide();
+    h.setInk(true, 0);
+    await wait(80);
+    expect(onDone).not.toHaveBeenCalled();
+    b.show();
+    await wait(0);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    b.remove();
+  });
+
+  test('with less motion at once, but after the mark has been handed over', async () => {
+    motion.reduced = true;
+    place($('#a'), 400, 3000, 60, 24);
+    const a: lib.Ink = h.circle('#a', { onDone: () => a.remove() });
+    expect(inks()).toHaveLength(1);
+    await Promise.resolve();
+    expect(inks()).toHaveLength(0);
+  });
+
+  test('several marks each say it once; one that is replaced before its end says nothing', async () => {
+    const said: string[] = [];
+    const say = (s: string) => ({ duration: 30, onDone: () => void said.push(s) });
+    h.circle('#a', say('replaced')).remove();
+    h.circle('#a', say('circle'));
+    h.underline('#a', say('underline'));
+    h.arrow('#a', '#b', say('arrow'));
+    motion.reduced = true;
+    h.box('#b', say('replaced')).remove();
+    h.box('#b', say('box'));
+    await wait(0);
+    motion.reduced = false;
+    await vi.waitFor(() => expect(said).toHaveLength(4));
+    await wait(60);
+    expect(said.sort()).toEqual(['arrow', 'box', 'circle', 'underline']);
+  });
+
+  test('data-ink says it with one event, when mark and note are both there', async () => {
+    $ = page('<p><b id="x" data-ink="circle" data-ink-note="really">$20</b> <i data-ink="nonsense">x</i></p>');
+    place($('#x'), 400, 100, 60, 24);
+    const heard = vi.fn();
+    $('p').addEventListener('ink-done', (e) => heard((e.target as Element).id));
+    const [mark, note] = h.inkAll();
+    mark.seek(1);
+    await wait(0);
+    expect(heard).not.toHaveBeenCalled();
+    note.seek(1);
+    await wait(0);
+    expect(heard.mock.calls).toEqual([['x']]);
+    [mark, note].forEach((i) => i.remove());
   });
 });
 

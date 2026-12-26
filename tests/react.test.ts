@@ -2,7 +2,7 @@ import { StrictMode, act, createElement as e, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { Arrow, Ink, Write } from '../src/react';
-import { inks, layout, page, place } from './dom';
+import { inks, layout, motion, page, place } from './dom';
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 beforeEach(layout);
@@ -42,6 +42,33 @@ test('mounts, updates and unmounts in StrictMode with nothing left over', async 
   await act(async () => root.unmount());
   expect(document.body.innerHTML).toBe('<div id="root"></div>');
   expect(errors).not.toHaveBeenCalled();
+});
+
+test('onDone: the latest one, once for a mark and its note, though StrictMode draws twice', async () => {
+  const $ = page('<div id="root"></div>');
+  const root = createRoot($('#root'));
+  const calls: string[] = [];
+  motion.reduced = true;
+  const App = ({ n }: { n: number }) => {
+    const [a, b] = [useRef<HTMLElement>(null), useRef<HTMLElement>(null)];
+    const say = (s: string) => () => void calls.push(s + n);
+    return e('p', null,
+      e(Ink, { type: 'circle', note: 'hi', onDone: say('ink'), noteOptions: { onDone: say('note') } }, 'one'),
+      e('b', { ref: a }, 'a'), e('b', { ref: b }, 'b'), e(Arrow, { from: a, to: b, onDone: say('arrow') }),
+      e(Write, { children: 'words', onDone: say('write') }));
+  };
+  await act(async () => root.render(e(StrictMode, null, e(App, { n: 1 }))));
+  expect(calls.sort()).toEqual(['arrow1', 'ink1', 'note1', 'write1']);
+  const kept = inks();
+  await act(async () => root.render(e(StrictMode, null, e(App, { n: 2 }))));
+  expect(inks()).toEqual(kept);
+  expect(calls).toHaveLength(4);
+  // Another option is another mark, and that one is drawn to its end too.
+  await act(async () => root.render(e(StrictMode, null, e(Ink, { type: 'circle', onDone: () => void calls.push('red'), color: 'red' }, 'one'))));
+  await act(async () => root.render(e(StrictMode, null, e(Ink, { type: 'circle', onDone: () => void calls.push('blue'), color: 'blue' }, 'one'))));
+  expect(calls.slice(4)).toEqual(['red', 'blue']);
+  await act(async () => root.unmount());
+  motion.reduced = false;
 });
 
 test('taking only the marked element away takes its ink along', async () => {

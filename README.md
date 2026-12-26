@@ -19,7 +19,7 @@ Save this as `index.html` and open it. There is nothing to install.
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/human-ink@0.2/dist/hand.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/human-ink@0.3/dist/hand.css">
 
 <h1 style="margin: 25vh 10vw; font: 700 12vmin/1.5 system-ui">
   Coffee is<br>
@@ -27,7 +27,7 @@ Save this as `index.html` and open it. There is nothing to install.
 </h1>
 
 <script type="module">
-  import { inkAll } from 'https://esm.sh/human-ink@0.2';
+  import { inkAll } from 'https://esm.sh/human-ink@0.3';
   inkAll();
 </script>
 ```
@@ -123,7 +123,7 @@ import { Ink } from 'human-ink/react';
 |---|---|---|---|
 | `circle` | `circle` | `circle` | one number or word |
 | `underline` | `underline` | `underline` | a phrase to remember |
-| `highlight` | `highlight` | `highlight` | the line a skim reader must catch, on a light background |
+| `highlight` | `highlight` | `highlight` | the line a skim reader must catch; under light text it is a tint |
 | `box` | `box` | `box` | a short label |
 | `bracket` | `bracket` | `bracket` | a few lines that belong together |
 | `strike` | `strike` | `strike` | an old price or wording |
@@ -172,11 +172,19 @@ All optional.
 | For | Options |
 |---|---|
 | All ink | `pen`, `color`, `seed`; `width` and `roughness` for the pen |
-| When it draws | `draw` (`auto`, `scroll`, `view`, `manual`), `start`, `end`, `once`, `duration`, `delay` |
+| When it draws | `draw` (`auto`, `scroll`, `view`, `manual`), `start`, `end`, `once`, `duration`, `delay`, `onDone` |
 | Marks | `padding`, `passes`, `multiline`, `brackets` |
 | Arrows | `fromSide`, `toSide`, `bend`, `loop`, `gap`, `head`, `within` |
 | `sketch` | `viewBox` |
 | Notes | `side`, `arrow`, `distance`, `shift`, `tilt`, `size`, `font`, `maxWidth`, `decorative`, and an arrow's `bend`, `loop`, `gap`, `head` |
+
+`onDone` is called once, when a mark, arrow or note is first drawn to its end: by the scroll that is when the page first gets there, and with reduced motion it is right away. In HTML, `inkAll()` sends the element one `ink-done` event, when its mark and its note are both drawn. In React, `<Ink onDone>` waits for both too, and a changed option makes a new mark, which calls it again.
+
+```js
+highlight(el, { color: 'black', onDone: () => (el.style.color = 'white') });
+```
+
+Nothing tells you when ink is taken off again: after `setInk(false)` or `hide()` those words would be white on your page.
 
 By default ink follows the scroll, and anything on the first screen draws by itself. The types carry a line on each option.
 
@@ -190,6 +198,16 @@ Set the look for a whole page in CSS:
 }
 ```
 
+## Good to know
+
+- A sticky header needs a `z-index` of 2 or more, so that ink scrolls beneath it.
+- When a router swaps the page, call `inkAll()` again. It inks only what is new.
+- A mark puts an `<svg>` beside your element. Rules such as `h2 + p` or `:last-child` can stop matching there: put the words in a `<span>` and mark that.
+- The handwriting fonts hold basic Latin. The default hand has no é, ü, ñ, ß, ø, €, ₹, dashes (– —) or single-character ellipsis (…). `fountain` writes in one that has all of these but ₹. The hands of the other pens have € and dashes, but no accented letters. A missing letter shows in the next font of the stack; `font` or `--ink-font` sets your own.
+- Right to left text is uncovered from the left, so it does not yet look written.
+- On light text a highlight is a tint, so the words stay readable. It changes with the system theme, or with a class, `data-theme`, `data-mode` or `data-bs-theme` on anything round it.
+- Inside a `transform`, ink is scaled and turned with your element. Turned by about 45 degrees its size is a guess, and in 3D it is in the wrong place.
+
 ## Before and after
 
 ```js
@@ -198,6 +216,12 @@ import { setInk } from 'human-ink';
 setInk(false); // all ink off
 setInk(true);  // and back
 ```
+
+## Coming from Rough Notation
+
+Things its users asked for, and how they are called here: arrows ([#40](https://github.com/rough-stuff/rough-notation/issues/40)), callouts ([#48](https://github.com/rough-stuff/rough-notation/issues/48)), `roughness` ([#73](https://github.com/rough-stuff/rough-notation/issues/73)), drawing on scroll ([#51](https://github.com/rough-stuff/rough-notation/issues/51)), `delay` ([#62](https://github.com/rough-stuff/rough-notation/issues/62)), progress with `seek()` ([#5](https://github.com/rough-stuff/rough-notation/issues/5)), knowing when it is drawn ([#61](https://github.com/rough-stuff/rough-notation/issues/61), [#82](https://github.com/rough-stuff/rough-notation/issues/82)), fonts that load late ([#18](https://github.com/rough-stuff/rough-notation/issues/18), which Rough Notation 0.5.1 handles too) and scaled pages ([#75](https://github.com/rough-stuff/rough-notation/issues/75)).
+
+Not here: right to left drawing (Rough Notation has it), one mark round several elements, and sun lines. [The full comparison](https://human-ink-ui.vercel.app/rough-notation) has the option for each, and how to move over.
 
 ## Accessibility
 

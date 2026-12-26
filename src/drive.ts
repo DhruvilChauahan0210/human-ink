@@ -23,6 +23,12 @@ export interface DrawOptions {
   duration?: number;
   /** Milliseconds to wait before drawing by itself. Default 0. */
   delay?: number;
+  /**
+   * Called once, when it is first drawn to its end, whatever moves the pen: with scroll drawing that is when the
+   * scroll first gets there, with less motion right away. Not when it is removed before that, and not again by `replay()`.
+   * An element that is not displayed counts as drawn when its time comes. In React, a changed option makes a new mark, which calls it again.
+   */
+  onDone?: () => void;
 }
 
 export interface Ink {
@@ -66,13 +72,22 @@ export function drive(watch: Element, o: DrawOptions, paint: (p: number) => void
   let shown = true;
   let printing = false;
   let gone = false;
+  let done = false;
   const frames: Record<'run' | 'power', number> = { run: 0, power: 0 };
   let timer: ReturnType<typeof setTimeout> | undefined;
   let scroll: { destroy(): void } | undefined;
   let io: IntersectionObserver | undefined;
   let ro: ResizeObserver | undefined;
 
-  const repaint = () => void (gone || paint(!shown ? 0 : printing || reduced?.matches ? +(power > 0 && (printing || o.draw != 'manual' || p > 0)) : Math.min(p, power)));
+  const repaint = () => {
+    if (gone) return;
+    const to = !shown ? 0 : printing || reduced?.matches ? +(power > 0 && (printing || o.draw != 'manual' || p > 0)) : Math.min(p, power);
+    paint(to);
+    if (to < 1 || printing || done) return;
+    done = true;
+    // Not inside this call: with less motion the caller does not have its `Ink` yet.
+    queueMicrotask(() => gone || o.onDone?.());
+  };
   const animate = (slot: 'run' | 'power', ms: number, step: (t: number) => void) => {
     cancelAnimationFrame(frames[slot]);
     if (reduced?.matches || ms <= 0) {
