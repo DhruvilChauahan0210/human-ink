@@ -37,7 +37,7 @@ Read the whole page as a visitor. In each section ask: if I were showing this to
 |---|---|---|
 | `circle` | one number or word | a phrase that wraps |
 | `underline` | a phrase to remember | a link, or text beside links |
-| `highlight` | the line a skim reader must catch; on a dark page set a dark `color` | whole paragraphs |
+| `highlight` | the line a skim reader must catch; under light text it is a tint | whole paragraphs |
 | arrow | joining a thing to the action | pointing at what is already obvious |
 | note | what the typed copy is too stiff to say | repeating the copy |
 | `strike` | a real change of price or wording | a made-up "was" price |
@@ -150,7 +150,7 @@ Extra note options go in `noteOptions={{ distance: 40 }}`.
 ## Options
 
 - Any ink: `pen`, `color`, `width` (of the ink, px), `roughness` (0 ruler, 1 person), `seed`.
-- When it draws: `draw` (`auto`, `scroll`, `view`, `manual`), `start` (`'top 88%'`), `end` (`'top 55%'`), `once` (true), `duration` (ms), `delay` (ms). `auto` follows the scroll, or draws by itself on the first screen.
+- When it draws: `draw` (`auto`, `scroll`, `view`, `manual`), `start` (`'top 88%'`), `end` (`'top 55%'`), `once` (true), `duration` (ms), `delay` (ms), `onDone` (a function, called once, when it is first drawn to its end). `auto` follows the scroll, or draws by itself on the first screen.
 - Marks: `padding`, `passes`, `multiline`, `brackets`.
 - Arrows: `fromSide`, `toSide`, `bend`, `loop`, `gap`, `head`, `within`.
 - Notes: `side`, `arrow` (true), `distance`, `shift`, `tilt`, `size` (26 to 44, from the text it points at), `font`, `maxWidth` (220), `decorative`, `bend`, `loop`, `gap`, `head`. `\n` starts a new line.

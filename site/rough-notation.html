@@ -65,9 +65,9 @@
 <section id="table" aria-labelledby="table-title">
   <h2 id="table-title">Where they differ</h2>
   <table role="table">
-    <thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">Rough Notation 0.5.1</th><th role="columnheader" scope="col">Human Ink 0.2.0</th></tr></thead>
+    <thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">Rough Notation 0.5.1</th><th role="columnheader" scope="col">Human Ink 0.3.0</th></tr></thead>
     <tbody role="rowgroup">
-      <tr role="row"><th role="rowheader" scope="row">Size</th><td role="cell"><b id="small">4.0 kB</b></td><td role="cell"><b>12.2 kB</b> for one mark, <b>15.6 kB</b> for everything. The handwriting is a 15 kB font, fetched only if a note uses it.</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Size</th><td role="cell"><b id="small">4.0 kB</b></td><td role="cell"><b>12.9 kB</b> for one mark, <b>16.5 kB</b> for everything. The handwriting is a 15 kB font, fetched only if a note uses it.</td></tr>
       <tr role="row"><th role="rowheader" scope="row">Marks</th><td role="cell">Underline, circle, box, highlight, strike, cross, bracket</td><td role="cell">The same seven</td></tr>
       <tr role="row"><th role="rowheader" scope="row">Arrows and notes</th><td role="cell">No</td><td role="cell">Arrows between two elements, and handwritten notes</td></tr>
       <tr role="row"><th role="rowheader" scope="row">When it draws</th><td role="cell">When you call <code>show()</code></td><td role="cell">With the scroll. Or when it comes into view, or when you say</td></tr>
@@ -81,7 +81,33 @@
       <tr role="row"><th role="rowheader" scope="row">Track record</th><td role="cell">Out since May 2020, and downloaded 141,899 times from npm in the week to 22 December 2026</td><td role="cell">Out since December 2026. You would be early</td></tr>
     </tbody>
   </table>
-  <p class="fine">Sizes are minified with esbuild and gzipped, the same way for both, on 24 December 2026. The rest is from each library's README and code. Both are MIT licensed. Something wrong? <a href="https://github.com/DhruvilChauahan0210/human-ink/issues">Tell us</a>.</p>
+  <p class="fine">Sizes are minified with esbuild and gzipped, the same way for both, on 26 December 2026. The rest is from each library's README and code. Both are MIT licensed. Something wrong? <a href="https://github.com/DhruvilChauahan0210/human-ink/issues">Tell us</a>.</p>
+</section>
+
+<section id="asked" aria-labelledby="asked-title">
+  <h2 id="asked-title">What people asked for</h2>
+  <p>These requests are still open on Rough Notation, whose last release was in October 2020, and on its React wrapper. This is how each is done in Human Ink. Two of them Rough Notation can do as well, and the table says so.</p>
+  <table role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">The request</th><th role="columnheader" scope="col">Issue</th><th role="columnheader" scope="col">In Human Ink</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th role="rowheader" scope="row">An arrow</th><td role="cell"><a href="https://github.com/rough-stuff/rough-notation/issues/40">#40</a></td><td role="cell"><code>arrow('#plan', '#buy')</code></td></tr>
+      <tr role="row"><th role="rowheader" scope="row">A callout with text</th><td role="cell"><a href="https://github.com/rough-stuff/rough-notation/issues/48">#48</a></td><td role="cell"><code>note('#price', 'no monthly fee')</code>, with an arrow to the word</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">A smoother or rougher line</th><td role="cell"><a href="https://github.com/rough-stuff/rough-notation/issues/73">#73</a></td><td role="cell"><code>roughness: 0</code> is close to a ruler, <code>1</code> is the default, <code>3</code> is shaky</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Wait for the scroll</th><td role="cell"><a href="https://github.com/rough-stuff/rough-notation/issues/51">#51</a></td><td role="cell">Marks below the first screen do. <code>draw: 'view'</code> plays the whole mark when it comes into view</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Wait a moment</th><td role="cell"><a href="https://github.com/rough-stuff/rough-notation/issues/62">#62</a></td><td role="cell"><code>delay: 500</code>, in milliseconds</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Draw it half way</th><td role="cell"><a href="https://github.com/rough-stuff/rough-notation/issues/5">#5</a></td><td role="cell"><code>seek(0.5)</code>, on what every mark returns</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Know when it is drawn</th><td role="cell"><a href="https://github.com/rough-stuff/rough-notation/issues/61">#61</a>, <a href="https://github.com/rough-stuff/rough-notation/issues/82">#82</a></td><td role="cell"><code>onDone</code>. To turn the text white on a black highlight: <code>onDone: () =&gt; (el.style.color = 'white')</code>. New in 0.3.0</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Fonts that load late</th><td role="cell"><a href="https://github.com/rough-stuff/rough-notation/issues/18">#18</a></td><td role="cell">Nothing to set. The mark is measured again when the font is in. Rough Notation 0.5.1 does the same</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Inside <code>transform: scale()</code></th><td role="cell"><a href="https://github.com/rough-stuff/rough-notation/issues/75">#75</a></td><td role="cell">Nothing to set. Ink is placed in the scaled element's own pixels, so it scales and turns along</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Words that wrap, in React</th><td role="cell"><a href="https://github.com/linkstrifer/react-rough-notation/issues/36">react-rough-notation #36</a></td><td role="cell"><code>&lt;Ink type="highlight"&gt;</code> marks each line on its own words. In the Rough Notation wrapper, set <code>multiline</code></td></tr>
+    </tbody>
+  </table>
+  <h3>Not in Human Ink</h3>
+  <ul>
+    <li>Right to left drawing. Rough Notation has it, as <code>rtl</code>.</li>
+    <li>One mark round several elements (<a href="https://github.com/rough-stuff/rough-notation/issues/36">#36</a>). Put them in one element and mark that.</li>
+    <li>Sun lines, short strokes round a word (<a href="https://github.com/rough-stuff/rough-notation/issues/77">#77</a>).</li>
+  </ul>
 </section>
 
 <section id="pick" data-pen="marker" aria-labelledby="pick-title">

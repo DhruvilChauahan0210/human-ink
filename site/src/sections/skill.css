@@ -43,7 +43,10 @@
 #skill code { font-size: max(13px, calc(13.5 * var(--k))); line-height: 1.45 }
 #skill code span { white-space: nowrap }
 #skill li, #skill .stop, #skill .line p { text-wrap: pretty }
-#skill .get { display: flex; flex-direction: column }
+#skill .get, #skill .start { display: flex; flex-direction: column }
+#skill .start { min-width: 0 }
+#skill .start pre { min-width: 0; overflow-x: auto }
+#skill .get p.line { display: block }
 #skill .title { display: contents }
 #skill .title a { order: 1; align-self: start; margin-top: calc(10 * var(--k)) }
 
@@ -67,6 +70,8 @@
   #skill .offer .price { font-size: calc(66 * var(--k)) }
   #skill .foot { grid-template-columns: 1fr 1fr; gap: calc(24 * var(--k) + 2 * var(--edge)); padding: calc(30 * var(--k)) var(--edge) calc(44 * var(--k)) }
   #skill .get { grid-area: 1 / 1 }
+  #skill .start { grid-column: 1 / -1; margin-top: calc(-60 * var(--k)) }
+  #skill .start code { font-size: max(13px, calc(15.5 * var(--k))) }
   #skill .title { display: flex; align-items: baseline; justify-content: space-between }
   #skill .title a { margin: 0 }
   #skill code { font-size: max(13px, calc(17 * var(--k))) }

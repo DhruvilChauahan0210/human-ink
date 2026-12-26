@@ -29,6 +29,13 @@ function useInk(draw: () => (Handle | undefined)[], options: unknown): void {
   }, [JSON.stringify(options)]);
 }
 
+/** Calls the function of the last render: a new one is no reason to draw again. */
+function useLatest(fn?: () => void): () => void {
+  const latest = useRef(fn);
+  latest.current = fn;
+  return () => latest.current?.();
+}
+
 type Html = Omit<HTMLAttributes<HTMLElement>, 'color' | 'children'>;
 
 export interface InkProps extends MarkOptions, Html {
@@ -47,14 +54,23 @@ export interface InkProps extends MarkOptions, Html {
 /** A pen mark on its children, a note beside them, or both. */
 export function Ink({
   type, note, side, noteOptions, as = 'span', children,
-  color, width, roughness, seed, pen, padding, passes, brackets, multiline, draw, start, end, once, duration, delay,
+  color, width, roughness, seed, pen, padding, passes, brackets, multiline, draw, start, end, once, duration, delay, onDone,
   ...rest
 }: InkProps) {
   const ref = useRef<HTMLElement>(null);
   const o: MarkOptions = { color, width, roughness, seed, pen, padding, passes, brackets, multiline, draw, start, end, once, duration, delay };
   const n: NoteOptions = { pen, color: type == 'highlight' ? undefined : color, draw, start, end, once, side, ...noteOptions };
+  const [done, noteDone] = [useLatest(onDone), useLatest(noteOptions?.onDone)];
   useInk(
-    () => [type && mark(ref.current, type, o), note ? addNote(ref.current, note, n) : undefined].map((i) => i || undefined),
+    () => {
+      // With a note as well, `onDone` waits for both.
+      let left = +!!type + +!!note;
+      const one = () => void (--left || done());
+      return [
+        type && mark(ref.current, type, { ...o, onDone: one }),
+        note ? addNote(ref.current, note, { ...n, onDone: () => (noteDone(), one()) }) : undefined,
+      ].map((i) => i || undefined);
+    },
     [type, note, o, n],
   );
   return createElement(as, { ref, ...rest }, children);
@@ -66,8 +82,9 @@ export interface ArrowProps extends Omit<ArrowOptions, 'within'> {
 }
 
 /** An arrow between two refs. Renders nothing itself. */
-export function Arrow({ from, to, ...o }: ArrowProps) {
-  useInk(() => [arrow(from.current, to.current, o)], o);
+export function Arrow({ from, to, onDone, ...o }: ArrowProps) {
+  const done = useLatest(onDone);
+  useInk(() => [arrow(from.current, to.current, { ...o, onDone: done })], o);
   return null;
 }
 
@@ -78,10 +95,11 @@ export interface WriteProps extends Html, Omit<NonNullable<Parameters<typeof wri
 }
 
 /** Its own text, written by hand where it stands. */
-export function Write({ children, as = 'span', color, width, roughness, seed, pen, font, size, draw, start, end, once, duration, delay, ...rest }: WriteProps) {
+export function Write({ children, as = 'span', color, width, roughness, seed, pen, font, size, draw, start, end, once, duration, delay, onDone, ...rest }: WriteProps) {
   const ref = useRef<HTMLElement>(null);
   const o = { pen, color, font, size, draw, start, end, once, duration, delay };
-  useInk(() => [write(ref.current, o)], [children, o]);
+  const done = useLatest(onDone);
+  useInk(() => [write(ref.current, { ...o, onDone: done })], [children, o]);
   // The text is rewritten into lines after mount: a new key gives React a fresh element when it changes.
   return createElement(as, { key: children, ref, ...rest }, children);
 }

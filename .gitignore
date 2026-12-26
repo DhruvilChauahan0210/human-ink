@@ -6,6 +6,6 @@ playwright-report/
 .DS_Store
 .wrangler/
 
-# The examples stay without lock files, so they install the current 0.2.
+# The examples stay without lock files, so they install the current 0.3.
 examples/*/package-lock.json
 .next/

@@ -107,9 +107,10 @@ function layer(z = ''): SVGSVGElement {
 
 /** Strokes on an svg: `set` puts new ones there, `paint` draws them up to `p`. */
 let filters = 0;
-function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
+function sheet(svg: SVGSVGElement, o: PenLook, flat = false, multiplies = () => false) {
   const tool = !flat && o.pen && o.pen != 'ink' ? TOOLS[o.pen] : undefined;
-  const color = o.color ?? (flat ? 'var(--ink-highlight, #ffe14d)' : tool ? `var(--ink, ${tool.color})` : RED);
+  // Under light text the plain yellow would leave nothing to read: there it is a tint.
+  const color = () => o.color ?? (flat ? `var(--ink-highlight, #ffe14d${multiplies() ? '' : '59'})` : tool ? `var(--ink, ${tool.color})` : RED);
   const id = tool?.grain ? `human-ink-grain-${++filters}` : '';
   let strokes: Stroke[] = [];
   let paths: SVGPathElement[][] = [];
@@ -118,7 +119,7 @@ function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
   const path = (more = '') => {
     const p = document.createElementNS(NS, 'path');
     p.setAttribute('data-ink-stroke', '');
-    p.style.cssText = `fill:${color};stroke:none;${more}`;
+    p.style.cssText = `fill:${color()};stroke:none;${more}`;
     return p;
   };
   return {
@@ -133,6 +134,7 @@ function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
     },
     set(next: Stroke[]) {
       strokes = next;
+      const blend = multiplies() ? 'multiply' : 'normal';
       paths = next.map((s) => (s.strands ? s.strands.map((q) => path(`opacity:${q.opacity}`)) : [path(`mix-blend-mode:${blend}`)]));
       if (!tool) return svg.replaceChildren(...paths.flat());
       const defs = document.createElementNS(NS, 'defs');
@@ -143,7 +145,7 @@ function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
       const groups = next.map((q, i) => {
         const g = document.createElementNS(NS, 'g');
         if (tool.grain) g.setAttribute('filter', `url(#${id})`);
-        if (tool.blend && blend == 'multiply') g.style.mixBlendMode = tool.blend;
+        if (tool.blend && multiplies()) g.style.mixBlendMode = tool.blend;
         g.append(...paths[i]);
         const clip = document.createElementNS(NS, 'clipPath');
         clip.id = `human-ink-clip-${++filters}`;
@@ -173,33 +175,57 @@ function sheet(svg: SVGSVGElement, o: PenLook, flat = false, blend = 'normal') {
   };
 }
 
-/** Run `fn` when an element may have moved: sizes, text, window, fonts, transitions. At most once a frame. */
+/** Everything that follows: a `position` borrowed for one ink, or given back, moves the others in there. */
+const followers = new Set<() => void>();
+/** Run `fn` when an element may have moved or changed colour: sizes, text, window, fonts, transitions, the theme. At most once a frame. */
 function follow(els: Element[], fn: () => void): () => void {
   let raf = 0;
+  let on = true;
   const later = () => {
+    if (!on) return;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(fn);
   };
   const ro = typeof ResizeObserver == 'undefined' ? undefined : new ResizeObserver(later);
   const mo = typeof MutationObserver == 'undefined' ? undefined : new MutationObserver(later);
+  // One of its own: an observer keeps only the last options for a node. For the theme, and for what is put in farther up:
+  // in a panel of a fixed height that changes no size.
+  const above = mo && new MutationObserver(later);
+  const watch = (n: Element) => above?.observe(n, { childList: true, attributeFilter: ['class', 'data-theme', 'data-mode', 'data-bs-theme'] });
+  [document.documentElement, document.body].forEach(watch);
   // What stands beside an element, or beside what holds it, can move it.
   const seen = new Set<Element>([document.body]);
   for (const el of els) {
     for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
       Array.from(n.parentElement?.children ?? [n]).forEach((s) => seen.add(s));
+      if (n.parentElement) watch(n.parentElement);
     }
     // Text in the same block can change without any box changing size.
     mo?.observe(el.parentElement ?? el, { childList: true, characterData: true, subtree: true });
   }
   seen.forEach((n) => ro?.observe(n));
+  const dark = window.matchMedia?.('(prefers-color-scheme: dark)');
+  dark?.addEventListener?.('change', later);
+  // Paper is narrower than the window. This comes when the page is already laid out for it, and there is no next frame.
+  const paper = window.matchMedia?.('print');
+  const print = () => (paper.matches ? fn() : later());
+  paper?.addEventListener?.('change', print);
   const moves = ['transitionend', 'animationend', 'load', 'toggle'];
   addEventListener('resize', later, { passive: true });
   moves.forEach((e) => document.addEventListener(e, later, true));
   document.fonts?.addEventListener?.('loadingdone', later);
+  // WebKit does not send that event for a font of the page's own CSS.
+  document.fonts?.ready?.then(later);
+  followers.add(later);
   return () => {
+    on = false;
+    followers.delete(later);
     ro?.disconnect();
     mo?.disconnect();
+    above?.disconnect();
     cancelAnimationFrame(raf);
+    dark?.removeEventListener?.('change', later);
+    paper?.removeEventListener?.('change', print);
     removeEventListener('resize', later);
     moves.forEach((e) => document.removeEventListener(e, later, true));
     document.fonts?.removeEventListener?.('loadingdone', later);
@@ -208,11 +234,43 @@ function follow(els: Element[], fn: () => void): () => void {
 
 // ── Measuring ────────────────────────────────────────────────────────────────
 
-/** Turns a rectangle on screen into the layer's own pixels, also inside something scaled. */
+/** What the elements round it do to a layer, when they turn it: a card at a slight angle, say. */
+function turned(svg: Element): DOMMatrix | undefined {
+  let m: DOMMatrix | undefined;
+  if (typeof DOMMatrix == 'undefined') return;
+  for (let n = svg.parentElement; n; n = n.parentElement) {
+    const { transform, rotate, scale } = getComputedStyle(n);
+    const angle = /^-?[\d.e-]+deg$/.test(rotate) ? parseFloat(rotate) : 0;
+    const own = /^matrix/.test(transform);
+    if (!own && !angle && !/\d/.test(scale)) continue;
+    const [x = 1, y = x] = (scale || '').split(' ').map(parseFloat).filter((v) => v);
+    const t = new DOMMatrix().rotate(angle).scale(x, y).multiply(new DOMMatrix(own ? transform : ''));
+    m = m ? t.multiply(m) : t;
+  }
+  // Not when it is scaled to nothing: there is no way back from that.
+  return m && Math.abs(m.a * m.d - m.b * m.c) > 1e-6 && (Math.abs(m.b) + Math.abs(m.c) > 0.001 || m.a < 0 || m.d < 0) ? m : undefined;
+}
+
+/** Turns a rectangle on screen into the layer's own pixels, also inside something scaled or turned. */
 type Local = (q: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>) => Box;
 function origin(svg: Element): Local {
   const o = svg.getBoundingClientRect();
   const k = o.width / 100 || 1;
+  const m = turned(svg);
+  if (m) {
+    // A turned box and the upright one round it, which is all the browser tells, share their middle.
+    const back = m.inverse();
+    const [a, b, c, d] = [m.a, m.b, m.c, m.d].map(Math.abs);
+    const det = a * d - b * c;
+    return (q) => {
+      const [x, y] = [q.left + q.width / 2 - o.left - o.width / 2, q.top + q.height / 2 - o.top - o.height / 2];
+      // At 45 degrees every box looks square: there its size is a guess.
+      const sure = Math.abs(det) > 0.15 * (a * d + b * c);
+      const w = Math.max(0, sure ? (d * q.width - c * q.height) / det : q.width / (a + c));
+      const h = Math.max(0, sure ? (a * q.height - b * q.width) / det : q.height / (b + d));
+      return { x: back.a * x + back.c * y + 50 - w / 2, y: back.b * x + back.d * y + 50 - h / 2, w, h };
+    };
+  }
   return (q) => ({ x: (q.left - o.left) / k, y: (q.top - o.top) / k, w: q.width / k, h: q.height / k });
 }
 
@@ -336,7 +394,7 @@ function lightText(el: Element): boolean {
   return /^rgb/.test(c) && n[0] * 0.3 + n[1] * 0.59 + n[2] * 0.11 > 160;
 }
 
-/** A highlight needs its text above it: `position` is borrowed, and given back after the last one. */
+/** A highlight needs its text above it, and a panel its ink inside it: `position` is borrowed, and given back after the last one. */
 const lifted = new WeakMap<HTMLElement, { n: number; was: string }>();
 function lift(el: HTMLElement): () => void {
   let l = lifted.get(el);
@@ -344,13 +402,36 @@ function lift(el: HTMLElement): () => void {
     if (!/^$|static/.test(getComputedStyle(el).position)) return () => {};
     lifted.set(el, (l = { n: 0, was: el.style.position }));
   }
-  l.n++;
   el.style.position = 'relative';
+  if (!l.n++) followers.forEach((f) => f());
   return () => {
     if (--l.n) return;
     lifted.delete(el);
-    el.style.position = l.was;
+    // Unless the page has set another since.
+    if (el.style.position == 'relative') el.style.position = l.was;
+    tidy(el);
+    followers.forEach((f) => f());
   };
+}
+
+/**
+ * In a scrolling panel that is not positioned, ink would hang from the page and stay behind. One with nothing to scroll is
+ * left alone, until there is: so `grip` looks again when something has moved.
+ */
+function hold(svg: Element): { grip(): void; release(): void } {
+  let release: (() => void) | undefined;
+  const grip = () => void (release ??= held(svg));
+  grip();
+  return { grip, release: () => release?.() };
+}
+function held(svg: Element): (() => void) | undefined {
+  for (let n = svg.parentElement; n && n !== document.body; n = n.parentElement) {
+    // Positioned for other ink: it has to stay so for this one too.
+    if (lifted.has(n as HTMLElement)) return lift(n);
+    const cs = getComputedStyle(n);
+    if (!/^$|static/.test(cs.position)) break;
+    if (/auto|scroll/.test(cs.overflow) && (n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1)) return lift(n);
+  }
 }
 
 /** Mark an element: `mark('#price', 'circle')`. The functions below are this with the type filled in. */
@@ -364,13 +445,15 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
 
   const svg = layer();
   outer(el).insertAdjacentElement(flat ? 'beforebegin' : 'afterend', svg);
+  const panel = hold(svg);
   const unlift = flat ? lift(el) : undefined;
-  const ink = sheet(svg, o, flat, (flat || o.pen == 'marker') && !lightText(el) ? 'multiply' : undefined);
+  const multiplies = () => (flat || o.pen == 'marker') && !lightText(el);
+  const ink = sheet(svg, o, flat, multiplies);
 
   let was = '';
   const place = (): boolean => {
     const { lines, box } = look(el, origin(svg));
-    const now = key([box, ...lines.map((l) => ({ x: l.x, y: l.base, w: l.w, h: l.size }))]);
+    const now = key([box, ...lines.map((l) => ({ x: l.x, y: l.base, w: l.w, h: l.size }))]) + multiplies();
     if (now == was) return false;
     was = now;
     if (!lines.length) {
@@ -419,12 +502,13 @@ export function mark(target: Target, type: MarkType, o: MarkOptions = {}): Ink {
     return true;
   };
   place();
-  const unfollow = follow([el], () => place() && d.repaint());
+  const unfollow = follow([el], () => (panel.grip(), place() && d.repaint()));
   const d = drive(el, o, ink.paint, () => {
     unfollow();
     svg.remove();
     if (type == 'circle' || type == 'box') reach.delete(el);
     unlift?.();
+    panel.release();
     tidy(el);
   });
   return d;
@@ -479,12 +563,14 @@ export function arrow(from: Target, to: Target, o: ArrowOptions = {}): Ink {
   if (!a || !b || a === b) return NOTHING;
   const svg = layer(';z-index:1');
   (o.within ?? around(a, b)).append(svg);
+  const panel = hold(svg);
   const s = shaft(a, b, svg, o);
   s.place();
-  const unfollow = follow([a, b], () => s.place() && d.repaint());
+  const unfollow = follow([a, b], () => (panel.grip(), s.place() && d.repaint()));
   const d = drive(b, o, s.paint, () => {
     unfollow();
     svg.remove();
+    panel.release();
     tidy(b);
   });
   return d;
@@ -502,23 +588,33 @@ export function sketch(target: Target, strokes: string | string[], o: SketchOpti
   const el = find(target);
   if (!el) return NOTHING;
   const svg = layer();
-  if (getComputedStyle(el).position == 'static') el.style.position = 'relative';
-  el.append(svg);
-  const ink = sheet(svg, o, false, o.pen == 'marker' && !lightText(el) ? 'multiply' : undefined);
+  // A picture shows nothing put inside it: the ink goes beside it.
+  const beside = el.matches('img,video,canvas,iframe,input,textarea,select,svg,svg *');
+  if (beside) outer(el).insertAdjacentElement('afterend', svg);
+  else el.append(svg);
+  const unlift = beside ? undefined : lift(el);
+  const panel = hold(svg);
+  const multiplies = () => o.pen == 'marker' && !lightText(el);
+  const ink = sheet(svg, o, false, multiplies);
   let was = '';
   const place = (): boolean => {
-    const k = o.viewBox ? el.clientWidth / o.viewBox[0] : 1;
-    if (String(k) == was) return false;
-    was = String(k);
+    const at = beside ? origin(svg)(el.getBoundingClientRect()) : { x: 0, y: 0, w: el.clientWidth };
+    const k = o.viewBox ? at.w / o.viewBox[0] : 1;
+    const now = [at.x, at.y, k, multiplies()].join();
+    if (now == was) return false;
+    was = now;
     const rnd = random(o.seed ?? 5);
-    ink.set(([] as string[]).concat(strokes).map((d) => ink.line(flatten(d).map(([x, y]): Point => [x * k, y * k]), o.width ?? 4, rnd)));
+    ink.set(([] as string[]).concat(strokes).map((d) => ink.line(flatten(d).map(([x, y]): Point => [at.x + x * k, at.y + y * k]), o.width ?? 4, rnd)));
     return true;
   };
   place();
-  const unfollow = follow([el], () => place() && d.repaint());
+  const unfollow = follow([el], () => (panel.grip(), place() && d.repaint()));
   const d = drive(el, o, ink.paint, () => {
     unfollow();
     svg.remove();
+    unlift?.();
+    panel.release();
+    tidy(el);
   });
   return d;
 }
@@ -606,6 +702,7 @@ export function note(target: Target, text: string, o: NoteOptions = {}): Ink {
   for (let q; (q = host.closest('a,button,label,summary,h1,h2,h3,h4,h5,h6')?.parentElement); ) host = q;
   const svg = layer(';z-index:1');
   host.append(n, svg);
+  const panel = hold(svg);
   const l = script(n);
   const withArrow = o.arrow ?? true;
   const s = withArrow ? shaft(n, el, svg, { gap: 7, ...o, seed: seed + 1 }) : undefined;
@@ -642,7 +739,7 @@ export function note(target: Target, text: string, o: NoteOptions = {}): Ink {
   };
   place();
 
-  const unfollow = follow([el, n], () => place() && d.repaint());
+  const unfollow = follow([el, n], () => (panel.grip(), place() && d.repaint()));
   // The words first, then the arrow, one hand doing both.
   const paint = (p: number) => {
     l.paint(withArrow ? Math.min(1, p / 0.62) : p);
@@ -652,6 +749,7 @@ export function note(target: Target, text: string, o: NoteOptions = {}): Ink {
     unfollow();
     n.remove();
     svg.remove();
+    panel.release();
     tidy(el);
   });
   return d;
@@ -666,6 +764,8 @@ const inked = new WeakSet<Element>();
  * Ink everything marked in the HTML, once:
  *
  *   <b data-ink="circle" data-ink-note="no monthly fee" data-ink-side="right">$12</b>
+ *
+ * Each element gets one bubbling `ink-done` event when its mark and its note are both drawn.
  */
 export function inkAll(root: ParentNode | undefined = typeof document == 'undefined' ? undefined : document): Ink[] {
   if (!root) return [];
@@ -675,8 +775,11 @@ export function inkAll(root: ParentNode | undefined = typeof document == 'undefi
     const { ink: type, inkNote: text, inkSide: side, inkColor: color, inkSize, inkPen } = el.dataset;
     const pen = Object.keys(TOOLS).includes(inkPen!) ? (inkPen as PenTool) : undefined;
     const out: Ink[] = [];
-    if (type && TYPES.includes(type)) out.push(mark(el, type as MarkType, { color, pen }));
-    if (text) out.push(note(el, text, { side: side as Side | undefined, size: +(inkSize || 0) || undefined, pen, color: type == 'highlight' ? undefined : color }));
+    let left = 0;
+    // The last one to finish speaks for the element.
+    const onDone = () => void (--left || el.dispatchEvent(new Event('ink-done', { bubbles: true })));
+    if (type && TYPES.includes(type)) left = out.push(mark(el, type as MarkType, { color, pen, onDone }));
+    if (text) left = out.push(note(el, text, { onDone, side: side as Side | undefined, size: +(inkSize || 0) || undefined, pen, color: type == 'highlight' ? undefined : color }));
     return out;
   });
 }
