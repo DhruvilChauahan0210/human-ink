@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://human-ink.pages.dev/sitemap.xml
+Sitemap: https://human-ink-ui.vercel.app/sitemap.xml

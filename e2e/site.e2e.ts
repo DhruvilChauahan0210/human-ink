@@ -221,10 +221,10 @@ test('what the comparison says about words that move is true', async ({ page }) 
 });
 
 test('search engines find every page, and only pages that exist', async ({ request }) => {
-  expect(await (await request.get('./robots.txt')).text()).toContain('Sitemap: https://human-ink.pages.dev/sitemap.xml');
-  const pages = [...(await (await request.get('./sitemap.xml')).text()).matchAll(/<loc>https:\/\/human-ink\.pages\.dev(.*?)<\/loc>/g)].map((m) => m[1]);
+  expect(await (await request.get('./robots.txt')).text()).toContain('Sitemap: https://human-ink-ui.vercel.app/sitemap.xml');
+  const pages = [...(await (await request.get('./sitemap.xml')).text()).matchAll(/<loc>https:\/\/human-ink-ui\.vercel\.app(.*?)<\/loc>/g)].map((m) => m[1]);
   expect(pages).toEqual(['/', '/rough-notation']);
-  for (const p of pages) expect(await (await request.get(p)).text(), p).toContain(`<link rel="canonical" href="https://human-ink.pages.dev${p}">`);
+  for (const p of pages) expect(await (await request.get(p)).text(), p).toContain(`<link rel="canonical" href="https://human-ink-ui.vercel.app${p}">`);
   const data = (await (await request.get('/')).text()).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1];
   expect(JSON.parse(data)['@type']).toBe('SoftwareSourceCode');
 });
