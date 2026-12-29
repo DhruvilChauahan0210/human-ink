@@ -45,5 +45,7 @@ Use little of it: at most one mark per screen, three to five on a page, and neve
 - [Red pen skill](https://github.com/DhruvilChauahan0210/human-ink/blob/main/skills/red-pen/SKILL.md)
 - [Examples: HTML, React and Vite, Next.js](https://github.com/DhruvilChauahan0210/human-ink/tree/main/examples)
 - [Hand-drawn arrow generator: arrows, circles, underlines and boxes as SVG or PNG, no code](https://human-ink-ui.vercel.app/hand-drawn-arrows)
+- [Hand-drawn circle generator: circles, spirals and scribbles, alone or on a picture of your own](https://human-ink-ui.vercel.app/hand-drawn-circles)
+- [Hand-drawn underline generator: straight, wavy, zigzag or a swoosh, under words you type](https://human-ink-ui.vercel.app/hand-drawn-underlines)
 - [Compared with Rough Notation](https://human-ink-ui.vercel.app/rough-notation)
 - [npm](https://www.npmjs.com/package/human-ink)

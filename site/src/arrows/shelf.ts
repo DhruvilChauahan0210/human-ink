@@ -5,7 +5,7 @@
 import { drawing, type Kind, type Pen, type Spec } from './ink-file';
 
 export interface Made { slug: string; name: string; spec: Spec }
-export type Shelf = 'arrows' | 'circles' | 'underlines' | 'boxes';
+export type Shelf = 'arrows' | 'circles' | 'scribbles' | 'underlines' | 'waves' | 'boxes';
 
 /** What each pen writes with on this site: base.css has the same. */
 const PAINT: Record<Pen, string> = { fountain: '#1c35ae', pencil: '#1d2023', marker: '#d4001a', highlighter: '#e2fb12', brush: '#3a0716', chalk: '#f4f7ea' };
@@ -38,12 +38,38 @@ export const SHELVES: Record<Shelf, Made[]> = {
     made('hand-drawn-oval', 'Oval', 'circle', 'fountain', [330, 130], 11, { thick: 1.2 }),
     made('hand-drawn-circle-twice', 'Circle, twice round', 'circle', 'fountain', [230, 190], 6, { passes: 2 }),
     made('scribble-circle', 'Scribble circle', 'circle', 'fountain', [300, 160], 19, { passes: 3, shake: 1.5, thick: 0.8 }),
+    made('red-hand-drawn-circle', 'Red marker circle', 'circle', 'marker', [230, 200], 22, { thick: 1.1 }),
+    made('hand-drawn-brush-circle', 'Brush circle', 'circle', 'brush', [210, 200], 8, { thick: 1.5 }),
+    made('hand-drawn-pencil-circle', 'Pencil circle', 'circle', 'pencil', [220, 200], 30, { passes: 2, thick: 1.5 }),
+    made('hand-drawn-red-oval', 'Red marker oval', 'circle', 'marker', [330, 120], 41, { thick: 1 }),
+  ],
+  // For the page about circles.
+  scribbles: [
+    made('hand-drawn-spiral', 'Spiral', 'spiral', 'pencil', [210, 200], 5, { thick: 1.6 }),
+    made('scribbled-in-circle', 'Scribbled-in circle', 'filled', 'pencil', [210, 200], 12, { thick: 2.3 }),
+    made('scribbled-in-red-dot', 'Scribbled-in red dot', 'filled', 'marker', [150, 145], 9),
+    made('hand-drawn-brush-spiral', 'Brush spiral', 'spiral', 'brush', [220, 200], 14, { thick: 0.9 }),
   ],
   underlines: [
     made('hand-drawn-underline', 'Underline', 'underline', 'marker', [290, 0], 2),
     made('hand-drawn-double-underline', 'Double underline', 'underline', 'marker', [290, 0], 15, { passes: 2, thick: 0.75 }),
     made('hand-drawn-brush-underline', 'Brush underline', 'underline', 'brush', [290, -4], 23, { thick: 1.5 }),
     made('hand-drawn-pencil-underline', 'Pencil underline', 'underline', 'pencil', [290, 0], 33, { passes: 3, thick: 1.4 }),
+    made('hand-drawn-pen-underline', 'Pen underline', 'underline', 'fountain', [290, 0], 6, { thick: 1.4 }),
+    made('hand-drawn-highlighter-line', 'Highlighter line', 'underline', 'highlighter', [290, 0], 18, { thick: 1.5 }),
+    made('hand-drawn-thick-underline', 'Thick underline', 'underline', 'marker', [290, -3], 28, { thick: 1.8 }),
+    made('hand-drawn-short-underline', 'Short underline', 'underline', 'brush', [150, -3], 37, { thick: 1.3 }),
+  ],
+  // For the page about underlines.
+  waves: [
+    made('hand-drawn-wavy-underline', 'Wavy underline', 'wave', 'marker', [290, 0], 3, { thick: 0.7 }),
+    made('hand-drawn-squiggle-underline', 'Squiggle underline', 'wave', 'fountain', [290, 0], 21, { thick: 1.3, shake: 1.8 }),
+    made('hand-drawn-zigzag-underline', 'Zigzag underline', 'zigzag', 'pencil', [290, 0], 11, { thick: 1.6 }),
+    made('hand-drawn-swoosh-underline', 'Swoosh underline', 'swoosh', 'brush', [290, 0], 7, { thick: 0.9 }),
+    made('hand-drawn-signature-underline', 'Signature underline', 'swoosh', 'fountain', [290, -20], 16, { thick: 1.1 }),
+    made('hand-drawn-double-wavy-underline', 'Double wavy underline', 'wave', 'marker', [290, 0], 25, { thick: 0.55, passes: 2 }),
+    made('hand-drawn-pencil-squiggle', 'Pencil squiggle', 'wave', 'pencil', [290, 0], 34, { thick: 1.8, shake: 1.4 }),
+    made('hand-drawn-brush-zigzag', 'Brush zigzag', 'zigzag', 'brush', [290, 0], 19, { thick: 0.7, shake: 1.3 }),
   ],
   boxes: [
     made('hand-drawn-box', 'Box', 'box', 'pencil', [290, 150], 10, { thick: 1.6 }),
@@ -57,9 +83,9 @@ export const ALL = Object.values(SHELVES).flat();
 /** The file itself, with a name for a screen reader. */
 export const file = (m: Made) => drawing(m.spec, { title: `Hand-drawn ${m.name.toLowerCase()}` }).svg + '\n';
 
-/** The markup of one shelf. The words round the picture are what a search engine reads. */
-export function shelf(which: Shelf, base: string): string {
-  return SHELVES[which].map((m) => {
+/** The markup of one shelf, or of its first few. The words round the picture are what a search engine reads. */
+export function shelf(which: Shelf, base: string, few?: number): string {
+  return SHELVES[which].slice(0, few).map((m) => {
     const { box } = drawing(m.spec);
     const src = `${base}marks/${m.slug}.svg`;
     return `<li data-slug="${m.slug}">` +

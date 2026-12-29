@@ -221,11 +221,11 @@ test('what the comparison says about words that move is true', async ({ page }) 
 });
 
 for (const [width, height] of [[390, 844], [768, 1024], [1366, 650], [1440, 900], [2000, 1125]]) {
-  test(`${width}x${height}: the arrow maker fits, and its grips are on the paper`, async ({ page }) => {
+  for (const [name, marks] of [['arrows', 24], ['circles', 12], ['underlines', 16]] as const) test(`${width}x${height}: the maker of ${name} fits, and its grips are on the paper`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await open(page, './hand-drawn-arrows');
+    await open(page, `./hand-drawn-${name}`);
     await toFoot(page);
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.shelf img')].filter((i) => i.naturalWidth > 0).length)).toBe(24);
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.shelf img')].filter((i) => i.naturalWidth > 0).length)).toBe(marks);
     const seen = await page.evaluate(() => {
       const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
       const [title, desk, stage] = [box('#maker .title'), box('#maker .desk'), box('#maker .stage')];
@@ -358,6 +358,144 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   });
 }
 
+/** A saved file, whole. */
+const saved = async (page: Page, button: string) => {
+  const got = page.waitForEvent('download');
+  await page.locator(button).click();
+  const file = await got;
+  const parts: Buffer[] = [];
+  for await (const c of await file.createReadStream()) parts.push(c as Buffer);
+  return { name: file.suggestedFilename(), data: Buffer.concat(parts) };
+};
+const choose = (page: Page, name: string, value: string) => page.locator(`#maker label:has([name="${name}"][value="${value}"])`).click();
+/** The colours of a PNG at shares of its size. */
+const colours = (page: Page, png: Buffer, at: number[][]) => page.evaluate(async ([b64, spots]) => {
+  const img = new Image();
+  img.src = 'data:image/png;base64,' + b64;
+  await img.decode();
+  const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
+  const g = c.getContext('2d')!;
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  return { size: [c.width, c.height], at: (spots as number[][]).map(([x, y]) => [...d.slice((Math.floor(y * c.height) * c.width + Math.floor(x * c.width)) * 4).slice(0, 4)]) };
+}, [png.toString('base64'), at] as const);
+
+test('every pen draws every kind of circle and underline', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [where, kinds] of [['circles', ['spiral', 'filled', 'circle']], ['underlines', ['wave', 'zigzag', 'swoosh', 'underline']]] as const) {
+    await open(page, `./hand-drawn-${where}`);
+    for (const pen of ['pencil', 'highlighter', 'brush', 'chalk', 'marker', 'fountain']) {
+      await choose(page, 'pen', pen);
+      for (const kind of kinds) {
+        const was = await page.locator('#maker .ink').innerHTML();
+        await choose(page, 'kind', kind);
+        await expect.poll(() => page.locator('#maker .ink').innerHTML(), `${pen} ${kind}`).not.toBe(was);
+        const now = await page.locator('#maker .ink').innerHTML();
+        expect(now, `${pen} ${kind}`).toMatch(/<path[^>]* d="M/);
+        expect(now, `${pen} ${kind}`).not.toContain('NaN');
+      }
+    }
+  }
+});
+
+test('something is circled on a picture, and saved with it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, './hand-drawn-circles');
+  // Nothing under it yet: the ink alone.
+  expect((await saved(page, '#png')).name).toBe('hand-drawn-circle.png');
+  const sent: string[] = [];
+  page.on('request', (q) => /^http/.test(q.url()) && sent.push(q.url()));
+  const picture = Buffer.from(await page.evaluate(() => {
+    const c = Object.assign(document.createElement('canvas'), { width: 1600, height: 1000 });
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#00ff00';
+    g.fillRect(0, 0, 1600, 1000);
+    return c.toDataURL().split(',')[1];
+  }), 'base64');
+  await page.setInputFiles('#file', { name: 'a.png', mimeType: 'image/png', buffer: picture });
+  await expect(page.locator('#maker')).toHaveClass(/pictured/);
+  const box = async (q: string) => (await page.locator(q).boundingBox())!;
+  const share = async () => {
+    const [p, a, b] = [await box('#picture'), await box('[data-end="a"]'), await box('[data-end="b"]')];
+    return [a, b].flatMap((g) => [(g.x + 24 - p.x) / p.width, (g.y + 24 - p.y) / p.height]).map((n) => Math.round(n * 50) / 50);
+  };
+  await expect.poll(share).toEqual([0.3, 0.3, 0.7, 0.7]);
+  await choose(page, 'pen', 'marker');
+  // It holds its place on the picture when the window changes.
+  await page.setViewportSize({ width: 900, height: 700 });
+  await expect.poll(share).toEqual([0.3, 0.3, 0.7, 0.7]);
+  const both = await saved(page, '#png');
+  expect(both.name).toBe('circled-picture.png');
+  const seen = await colours(page, both.data, [[0.5, 0.5], [0.02, 0.02], ...Array.from({ length: 80 }, (_, i) => [0.26 + i * 0.001, 0.5])]);
+  expect(seen.size).toEqual([1600, 1000]);
+  expect(seen.at[0]).toEqual([0, 255, 0, 255]);
+  expect(seen.at[1]).toEqual([0, 255, 0, 255]);
+  // The left side of the ring, in red.
+  expect(seen.at.slice(2).some(([r, g]) => r > 150 && g < 100)).toBe(true);
+  // As the page says: nothing of it is sent.
+  expect(sent.filter((u) => !/\/(assets|src|node_modules|@)/.test(u))).toEqual([]);
+  await page.setInputFiles('#file', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('no') });
+  await expect(page.locator('#hint')).toContainText('cannot open that file');
+  await page.locator('#away').click();
+  await expect(page.locator('#maker')).not.toHaveClass(/pictured/);
+  expect((await saved(page, '#png')).name).toBe('hand-drawn-circle.png');
+});
+
+test('the line fits the words that are typed, and is saved with or without them', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, './hand-drawn-underlines');
+  /** How far the ends of the line are from the ends of the words. */
+  const off = () => page.evaluate(() => {
+    const at = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+    const [w, a, b] = [at('#words'), at('[data-end="a"]'), at('[data-end="b"]')];
+    return Math.max(Math.abs(a.left + 24 - w.left), Math.abs(b.left + 24 - w.right));
+  });
+  for (const pen of ['marker', 'fountain', 'highlighter', 'brush', 'chalk', 'pencil']) {
+    await choose(page, 'pen', pen);
+    for (const said of ['no', 'a much longer thing to underline']) {
+      await page.locator('#text').fill(said);
+      await expect.poll(off, `${pen}: ${said}`).toBeLessThan(14);
+      const [w, s] = [(await page.locator('#words').boundingBox())!, (await page.locator('.stage').boundingBox())!];
+      expect(w.x + w.width, `${pen}: ${said}`).toBeLessThanOrEqual(s.x + s.width);
+    }
+    await expect(page.locator('#kept')).toBeVisible();
+  }
+  expect((await saved(page, '#png')).name).toBe('hand-drawn-underline.png');
+  await page.locator('#kept').check();
+  const both = await saved(page, '#png');
+  expect(both.name).toBe('hand-underlined-words.png');
+  const seen = await colours(page, both.data, [[0.001, 0.01], ...Array.from({ length: 400 }, (_, i) => [i / 400, 0.4])]);
+  expect(Math.max(...seen.size)).toBe(2000);
+  expect(seen.at[0][3]).toBe(0);
+  expect(seen.at.slice(1).filter((c) => c[3] > 200).length).toBeGreaterThan(40);
+  // No words: a line all the same.
+  await page.locator('#text').fill('');
+  expect((await saved(page, '#png')).name).toBe('hand-drawn-underline.png');
+});
+
+for (const [where, word, button] of [['circles', '#price', '#move'], ['underlines', '#meant', '#move']]) {
+  test(`what the page about ${where} says of the library is true`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, `./hand-drawn-${where}`);
+    await page.locator('.live').scrollIntoViewIfNeeded();
+    /** The ink is as long as the word, give or take a letter. */
+    const off = () => page.evaluate((q) => {
+      const w = document.querySelector(q)!.getBoundingClientRect();
+      const inks = [...document.querySelectorAll('#use svg.human-ink path, body > svg.human-ink path')].map((p) => p.getBoundingClientRect()).filter((r) => r.width);
+      if (!inks.length) return 999;
+      return Math.max(Math.abs(Math.min(...inks.map((r) => r.left)) - w.left), Math.abs(Math.max(...inks.map((r) => r.right)) - w.right));
+    }, word);
+    for (let i = 0; i < 4; i++) {
+      await expect.poll(off).toBeLessThan(60);
+      await page.locator(button).click();
+    }
+  });
+}
+
 test('a finger pulls the end of the arrow, and scrolls from the paper', async ({ browser, browserName }) => {
   test.skip(browserName != 'chromium', 'touch is driven through Chromium');
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -380,7 +518,7 @@ test('a finger pulls the end of the arrow, and scrolls from the paper', async ({
 test('search engines find every page, and only pages that exist', async ({ request }) => {
   expect(await (await request.get('./robots.txt')).text()).toContain('Sitemap: https://human-ink-ui.vercel.app/sitemap.xml');
   const pages = [...(await (await request.get('./sitemap.xml')).text()).matchAll(/<loc>https:\/\/human-ink-ui\.vercel\.app(.*?)<\/loc>/g)].map((m) => m[1]);
-  expect(pages).toEqual(['/', '/hand-drawn-arrows', '/rough-notation']);
+  expect(pages).toEqual(['/', '/hand-drawn-arrows', '/hand-drawn-circles', '/hand-drawn-underlines', '/rough-notation']);
   for (const p of pages) expect(await (await request.get(p)).text(), p).toContain(`<link rel="canonical" href="https://human-ink-ui.vercel.app${p}">`);
   const data = (await (await request.get('/')).text()).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1];
   expect(JSON.parse(data)['@type']).toBe('SoftwareSourceCode');
