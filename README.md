@@ -9,7 +9,7 @@
 
 Circles, underlines, arrows and handwritten notes for your web page, drawn with a pen as the page scrolls.
 
-[See it on a page](https://human-ink-ui.vercel.app) · [Examples](#examples) · [Compared with Rough Notation](https://human-ink-ui.vercel.app/rough-notation)
+[See it on a page](https://human-ink-ui.vercel.app) · [Make an arrow, no code](https://human-ink-ui.vercel.app/hand-drawn-arrows) · [Examples](#examples) · [Compared with Rough Notation](https://human-ink-ui.vercel.app/rough-notation)
 
 ## Try it
 

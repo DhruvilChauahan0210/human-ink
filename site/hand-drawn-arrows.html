@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand-Drawn Arrow Generator: Free SVG and PNG Arrows</title>
+<meta name="description" content="Draw a hand-drawn arrow, circle, underline or box by pulling its ends. Six pens, any colour, saved as SVG or transparent PNG. Free, no sign-up, no watermark.">
+<link rel="canonical" href="https://human-ink-ui.vercel.app/hand-drawn-arrows">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Human Ink">
+<meta property="og:title" content="Hand-drawn arrow generator">
+<meta property="og:description" content="Pull its ends where you want them, pick a pen, save it as an SVG or a transparent PNG. Free.">
+<meta property="og:image" content="https://human-ink-ui.vercel.app/og-arrows.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A thick arrow painted with a brush on orange paper, beside the words hand-drawn arrow generator.">
+<meta property="og:url" content="https://human-ink-ui.vercel.app/hand-drawn-arrows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff4a24">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Hand-drawn arrow generator",
+  "url": "https://human-ink-ui.vercel.app/hand-drawn-arrows",
+  "description": "Makes hand-drawn arrows, circles, underlines and boxes with six pens, saved as SVG or transparent PNG.",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any, in a web browser",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Dhruvil Chauhan", "url": "https://github.com/DhruvilChauahan0210" }
+}
+</script>
+<!-- faq -->
+</head>
+<body class="ar">
+<a class="skip" href="#arrows">Skip to the ready-made arrows</a>
+<main>
+<section id="maker" data-pen="brush" aria-labelledby="title">
+  <header class="bar">
+    <a class="name" href="/">Human Ink</a>
+    <a class="link" href="https://github.com/DhruvilChauahan0210/human-ink">GitHub</a>
+  </header>
+  <div class="stage">
+    <div class="ink" aria-hidden="true"></div>
+    <div class="title">
+      <h1 id="title"><span>Hand-drawn</span> arrow generator</h1>
+      <p>Pull its ends where you want them. Then save it as an SVG or a PNG, free.</p>
+    </div>
+    <button type="button" class="grip" data-end="a" aria-label="Start. Move it with the arrow keys"></button>
+    <button type="button" class="grip small" data-end="m" aria-label="Bend. Change it with the arrow keys"></button>
+    <button type="button" class="grip" data-end="b" aria-label="End. Move it with the arrow keys"></button>
+  </div>
+  <div class="desk">
+    <div class="panel">
+      <fieldset class="kinds"><legend class="sr">What to draw</legend></fieldset>
+      <div class="knobs">
+        <label>Thickness <input type="range" id="thick" min="0.4" max="2.6" step="0.05" value="1"></label>
+        <label>Shaky hand <input type="range" id="shake" min="0" max="3" step="0.1" value="1"></label>
+        <label id="head-knob">Arrowhead <input type="range" id="head" min="0.5" max="2" step="0.05" value="1"></label>
+        <label id="passes-knob" hidden>Times over <input type="range" id="passes" min="1" max="4" step="1" value="1"></label>
+        <label class="colour">Colour <input type="color" id="colour" value="#3a0716"></label>
+        <label class="grain"><input type="checkbox" id="grain" checked> Grain</label>
+      </div>
+      <div class="acts">
+        <button type="button" class="solid" id="svg">Save SVG</button>
+        <button type="button" class="solid" id="png">Save PNG</button>
+        <button type="button" class="link" id="again">Draw another</button>
+        <button type="button" class="link" id="copy"><span data-label>Copy SVG</span></button>
+        <button type="button" class="link" id="moving">Save animated SVG</button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </div>
+    <fieldset class="tools"><legend class="sr">Pen</legend></fieldset>
+  </div>
+</section>
+
+<section id="arrows" class="shelf" aria-labelledby="arrows-title">
+  <h2 id="arrows-title">Hand-drawn arrows to take away</h2>
+  <p>Each is an SVG with nothing behind it. Use them in anything, paid work included. No credit needed.</p>
+  <ul>
+<!-- shelf: arrows -->
+  </ul>
+</section>
+
+<section id="circles" class="shelf" data-pen="fountain" aria-labelledby="circles-title">
+  <h2 id="circles-title">Hand-drawn circles</h2>
+  <p>To go round a price, a date or a face.</p>
+  <ul>
+<!-- shelf: circles -->
+  </ul>
+</section>
+
+<section id="underlines" class="shelf" data-pen="marker" aria-labelledby="underlines-title">
+  <h2 id="underlines-title">Hand-drawn underlines</h2>
+  <p>To go under the one word that matters.</p>
+  <ul>
+<!-- shelf: underlines -->
+  </ul>
+</section>
+
+<section id="boxes" class="shelf" data-pen="pencil" aria-labelledby="boxes-title">
+  <h2 id="boxes-title">Boxes, brackets and a cross</h2>
+  <p>To hold a few things together, or to say no.</p>
+  <ul>
+<!-- shelf: boxes -->
+  </ul>
+</section>
+
+<section id="use" data-pen="chalk" aria-labelledby="use-title">
+  <h2 id="use-title">Where to put it</h2>
+  <div class="ways">
+    <div>
+      <h3>Slides, Docs, Canva</h3>
+      <p>Save the PNG and drop it in. Only the ink is in the file, 2,000 pixels on its long side.</p>
+    </div>
+    <div>
+      <h3>Figma, Illustrator</h3>
+      <p>Take the SVG, and turn Grain off first. The grain is a filter that drawing programs may leave out. The lines are shapes: fill them with any colour.</p>
+    </div>
+    <div>
+      <h3>A web page</h3>
+      <pre><code>&lt;img src="hand-drawn-arrow.svg" alt=""&gt;</code></pre>
+      <p>Save the animated SVG, and the same line of HTML draws the arrow when the page opens.</p>
+    </div>
+  </div>
+  <div class="live">
+    <div class="words">
+      <p id="this">this word</p>
+      <p id="that">that one</p>
+    </div>
+    <div class="how">
+      <h3>Or let it find its own way</h3>
+      <p>A picture stays where you put it. With the Human Ink library the arrow joins two things on your page. It draws as people scroll, and it follows when the page changes.</p>
+      <pre><code id="use-code">import { arrow } from 'human-ink';
+
+arrow('#this', '#that');</code></pre>
+      <p class="acts"><button type="button" class="solid" id="move">Move that one</button> <button type="button" class="link" data-copy-from="#use-code"><span data-label>Copy the code</span></button></p>
+    </div>
+  </div>
+</section>
+
+<section id="asked" aria-labelledby="asked-title">
+  <h2 id="asked-title">Questions</h2>
+  <dl>
+<!-- questions -->
+  </dl>
+</section>
+</main>
+<footer class="end">
+  <a class="star" href="https://github.com/DhruvilChauahan0210/human-ink">Star it on GitHub</a>
+  <p><code>npm i human-ink</code> <button class="link" type="button" data-copy="npm i human-ink" aria-label="Copy npm i human-ink"><span data-label>Copy</span></button></p>
+  <p>Human Ink also <a href="/">marks up a whole web page</a>.</p>
+  <p>From the same maker: <a href="https://svg-scroll-draw.vercel.app/handwriting-animation-generator">write a name by hand</a>.</p>
+</footer>
+<p class="sr" id="say" role="status"></p>
+<script type="module" src="/src/arrows/page.ts"></script>
+</body>
+</html>

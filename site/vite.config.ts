@@ -1,6 +1,8 @@
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { data, list } from './src/arrows/questions';
+import { ALL, file, shelf, type Shelf } from './src/arrows/shelf';
 
 const at = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -16,6 +18,23 @@ const include: Plugin = {
   configureServer(s) {
     s.watcher.add(at('./src/sections'));
     s.watcher.on('change', (f) => /\.html$/.test(f) && s.ws.send({ type: 'full-reload' }));
+  },
+};
+
+/** `<!-- shelf: arrows -->` is the ready-made arrows; each is a file of its own too, so that a picture search can find it. */
+const shelves: Plugin = {
+  name: 'shelves',
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/<!-- shelf: (\w+) -->/g, (_, n) => shelf(n as Shelf, process.env.BASE_PATH || '/')).replace('<!-- questions -->', list).replace('<!-- faq -->', data) },
+  configureServer(s) {
+    s.middlewares.use((req, res, next) => {
+      const m = ALL.find((q) => req.url?.split('?')[0].endsWith(`/marks/${q.slug}.svg`));
+      if (!m) return next();
+      res.setHeader('Content-Type', 'image/svg+xml');
+      res.end(file(m));
+    });
+  },
+  generateBundle() {
+    for (const m of ALL) this.emitFile({ type: 'asset', fileName: `marks/${m.slug}.svg`, source: file(m) });
   },
 };
 
@@ -42,9 +61,9 @@ const first: Plugin = {
 export default defineConfig({
   root: at('.'),
   base: process.env.BASE_PATH || '/',
-  plugins: [include, first],
+  plugins: [include, shelves, first],
   resolve: { alias: { 'human-ink': at('../src/index.ts') } },
-  build: { outDir: at('./dist'), emptyOutDir: true, target: 'es2022', rollupOptions: { input: [at('./index.html'), at('./rough-notation.html')] } },
+  build: { outDir: at('./dist'), emptyOutDir: true, target: 'es2022', rollupOptions: { input: [at('./index.html'), at('./rough-notation.html'), at('./hand-drawn-arrows.html')] } },
   // NO_HMR: for taking pictures while someone else edits.
   server: { fs: { allow: [at('..')] }, hmr: process.env.NO_HMR ? false : undefined },
 });
