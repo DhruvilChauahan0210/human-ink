@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand-Drawn Circle Generator: Free SVG and PNG Circles</title>
+<meta name="description" content="Draw a hand-drawn circle, or circle something on your own picture or screenshot. Six pens, any colour, saved as SVG or PNG. Free, and nothing is uploaded.">
+<link rel="canonical" href="https://human-ink-ui.vercel.app/hand-drawn-circles">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Human Ink">
+<meta property="og:title" content="Hand-drawn circle generator">
+<meta property="og:description" content="Draw a circle by hand, or circle something on your own picture. Save it as an SVG or a PNG. Free.">
+<meta property="og:image" content="https://human-ink-ui.vercel.app/og-circles.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A blue fountain pen circle on pale blue paper, beside the words hand-drawn circle generator.">
+<meta property="og:url" content="https://human-ink-ui.vercel.app/hand-drawn-circles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dfe9f6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Hand-drawn circle generator",
+  "url": "https://human-ink-ui.vercel.app/hand-drawn-circles",
+  "description": "Makes hand-drawn circles, spirals and scribbled-in circles with six pens, alone or on a picture, saved as SVG or PNG.",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any, in a web browser",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Dhruvil Chauhan", "url": "https://github.com/DhruvilChauahan0210" }
+}
+</script>
+<!-- faq: circles -->
+</head>
+<body class="ar">
+<a class="skip" href="#circles">Skip to the ready-made circles</a>
+<main>
+<section id="maker" data-pen="fountain" data-kinds="circle spiral filled:scribbled-in" aria-labelledby="title">
+  <header class="bar">
+    <a class="name" href="/">Human Ink</a>
+    <a class="link" href="https://github.com/DhruvilChauahan0210/human-ink">GitHub</a>
+  </header>
+  <div class="stage">
+    <div class="under"><img id="picture" alt="Your picture"></div>
+    <div class="ink" aria-hidden="true"></div>
+    <div class="title">
+      <h1 id="title"><span>Hand-drawn</span> circle generator</h1>
+      <p>Pull it to the size you want. Then save it as an SVG or a PNG, free.</p>
+      <p><button type="button" class="link" id="add">Circle something on your own picture</button></p>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <button type="button" class="grip" data-end="a" aria-label="One corner. Move it with the arrow keys"></button>
+    <button type="button" class="grip" data-end="b" aria-label="The other corner. Move it with the arrow keys"></button>
+  </div>
+  <div class="desk">
+    <div class="panel">
+      <fieldset class="kinds"><legend class="sr">What to draw</legend></fieldset>
+      <div class="knobs">
+        <label>Thickness <input type="range" id="thick" min="0.4" max="2.6" step="0.05" value="1"></label>
+        <label>Shaky hand <input type="range" id="shake" min="0" max="3" step="0.1" value="1"></label>
+        <label id="head-knob" hidden>Arrowhead <input type="range" id="head" min="0.5" max="2" step="0.05" value="1"></label>
+        <label id="passes-knob" hidden>Times over <input type="range" id="passes" min="1" max="4" step="1" value="1"></label>
+        <label class="colour">Colour <input type="color" id="colour" value="#3a0716"></label>
+        <label class="grain"><input type="checkbox" id="grain" checked> Grain</label>
+      </div>
+      <div class="acts">
+        <button type="button" class="solid" id="svg">Save SVG</button>
+        <button type="button" class="solid" id="png">Save PNG</button>
+        <button type="button" class="link" id="again">Draw another</button>
+        <button type="button" class="link" id="copy"><span data-label>Copy SVG</span></button>
+        <button type="button" class="link" id="moving">Save animated SVG</button>
+        <button type="button" class="link" id="away" hidden>Take the picture away</button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </div>
+    <fieldset class="tools"><legend class="sr">Pen</legend></fieldset>
+  </div>
+</section>
+
+<section id="circles" class="shelf" data-pen="marker" aria-labelledby="circles-title">
+  <h2 id="circles-title">Hand-drawn circles to take away</h2>
+  <p>Each is an SVG with nothing behind it. Use them in anything, paid work included. No credit needed.</p>
+  <ul>
+<!-- shelf: circles -->
+  </ul>
+</section>
+
+<section id="scribbles" class="shelf" data-pen="pencil" aria-labelledby="scribbles-title">
+  <h2 id="scribbles-title">Spirals and scribbles</h2>
+  <p>For a bullet point, a target, or something to scribble out.</p>
+  <ul>
+<!-- shelf: scribbles -->
+  </ul>
+</section>
+
+<section id="use" data-pen="chalk" aria-labelledby="use-title">
+  <h2 id="use-title">Where to put it</h2>
+  <div class="ways">
+    <div>
+      <h3>On a screenshot</h3>
+      <p>Choose the picture, drop it on the page or paste it. Pull the ring over the thing you mean and press Save PNG. The picture never leaves your browser.</p>
+    </div>
+    <div>
+      <h3>Slides, Docs, Canva</h3>
+      <p>Save the PNG without a picture and drop it in. Only the ink is in the file, 2,000 pixels on its long side.</p>
+    </div>
+    <div>
+      <h3>Figma, Illustrator</h3>
+      <p>Take the SVG, and turn Grain off first. The grain is a filter that drawing programs may leave out. The lines are shapes: fill them with any colour.</p>
+    </div>
+  </div>
+  <div class="live">
+    <div class="words said">
+      <p>Pudding is <span id="price">free</span></p>
+    </div>
+    <div class="how">
+      <h3>On a web page, round a real word</h3>
+      <p>A picture of a circle fits one word. With the Human Ink library the pen measures the word and goes round it. It draws as people scroll, and it draws again when the word changes.</p>
+      <pre><code id="use-code">import { circle } from 'human-ink';
+
+circle('#price');</code></pre>
+      <p class="acts"><button type="button" class="solid" id="move">Change the price</button> <button type="button" class="link" data-copy-from="#use-code"><span data-label>Copy the code</span></button></p>
+    </div>
+  </div>
+</section>
+
+<section id="asked" aria-labelledby="asked-title">
+  <h2 id="asked-title">Questions</h2>
+  <dl>
+<!-- questions: circles -->
+  </dl>
+</section>
+</main>
+<footer class="end">
+  <a class="star" href="https://github.com/DhruvilChauahan0210/human-ink">Star it on GitHub</a>
+  <p><code>npm i human-ink</code> <button class="link" type="button" data-copy="npm i human-ink" aria-label="Copy npm i human-ink"><span data-label>Copy</span></button></p>
+  <p>Also: <a href="/hand-drawn-arrows">arrows</a>, <a href="/hand-drawn-underlines">underlines</a>, and <a href="/">the library</a>.</p>
+  <p>From the same maker: <a href="https://svg-scroll-draw.vercel.app/handwriting-animation-generator">write a name by hand</a>.</p>
+</footer>
+<p class="sr" id="say" role="status"></p>
+<script type="module" src="/src/arrows/circles.ts"></script>
+</body>
+</html>

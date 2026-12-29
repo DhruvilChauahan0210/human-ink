@@ -21,10 +21,10 @@ const include: Plugin = {
   },
 };
 
-/** `<!-- shelf: arrows -->` is the ready-made arrows; each is a file of its own too, so that a picture search can find it. */
+/** `<!-- shelf: arrows -->` is the ready-made arrows, `<!-- shelf: circles 4 -->` the first four circles; each is a file of its own too, so that a picture search can find it. */
 const shelves: Plugin = {
   name: 'shelves',
-  transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/<!-- shelf: (\w+) -->/g, (_, n) => shelf(n as Shelf, process.env.BASE_PATH || '/')).replace('<!-- questions -->', list).replace('<!-- faq -->', data) },
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/<!-- shelf: (\w+)(?: (\d+))? -->/g, (_, n, few) => shelf(n as Shelf, process.env.BASE_PATH || '/', few && +few)).replace(/<!-- questions: (\w+) -->/, (_, n) => list(n)).replace(/<!-- faq: (\w+) -->/, (_, n) => data(n)) },
   configureServer(s) {
     s.middlewares.use((req, res, next) => {
       const m = ALL.find((q) => req.url?.split('?')[0].endsWith(`/marks/${q.slug}.svg`));
@@ -63,7 +63,7 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   plugins: [include, shelves, first],
   resolve: { alias: { 'human-ink': at('../src/index.ts') } },
-  build: { outDir: at('./dist'), emptyOutDir: true, target: 'es2022', rollupOptions: { input: [at('./index.html'), at('./rough-notation.html'), at('./hand-drawn-arrows.html')] } },
+  build: { outDir: at('./dist'), emptyOutDir: true, target: 'es2022', rollupOptions: { input: [at('./index.html'), at('./rough-notation.html'), at('./hand-drawn-arrows.html'), at('./hand-drawn-circles.html'), at('./hand-drawn-underlines.html')] } },
   // NO_HMR: for taking pictures while someone else edits.
   server: { fs: { allow: [at('..')] }, hmr: process.env.NO_HMR ? false : undefined },
 });
