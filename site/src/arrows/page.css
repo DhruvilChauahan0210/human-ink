@@ -1,0 +1,135 @@
+/* The arrow maker and the ready-made marks. Grounds, inks and typefaces are the site's (base.css). */
+.ar .bar { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 var(--side); position: relative; z-index: 3 }
+.ar .bar .name { font-weight: 800; font-size: 1.25em; letter-spacing: -.02em; text-decoration: none }
+.ar fieldset { border: 0; min-width: 0 }
+
+/* The maker: one screen. */
+#maker { height: 100svh; min-height: 560px; display: flex; flex-direction: column; overflow: clip; transition: background-color .45s, color .45s }
+#maker .stage { position: relative; flex: 1; min-height: 0 }
+#maker .title { position: absolute; left: var(--side); top: calc(10 * var(--u)); width: calc(560 * var(--u)); pointer-events: none; user-select: none; -webkit-user-select: none }
+#maker h1 { font: 400 calc(84 * var(--u))/.98 var(--face); color: var(--head); text-wrap: balance }
+#maker h1 span { white-space: nowrap }
+#maker .title p { margin-top: 1em; max-width: 24em }
+#maker[data-pen='brush'] h1 { color: #fff; text-transform: uppercase; line-height: 1.06 }
+#maker[data-pen='fountain'] h1 { font-style: italic; font-weight: 300; letter-spacing: -.035em }
+#maker[data-pen='pencil'] h1 { font-weight: 500; letter-spacing: -.05em }
+#maker[data-pen='marker'] h1 { font-weight: 900; letter-spacing: -.045em; font-size: calc(76 * var(--u)) }
+#maker[data-pen='highlighter'] h1 { font-weight: 800; letter-spacing: -.05em }
+#maker[data-pen='chalk'] h1 { letter-spacing: -.02em }
+
+#maker .ink { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y pinch-zoom }
+#maker .ink svg { position: absolute; display: block; overflow: visible; pointer-events: none }
+#maker .grip { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; cursor: grab; touch-action: none; z-index: 2; display: grid; place-items: center }
+#maker .grip::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--ground); border: 3px solid var(--type); box-shadow: 0 0 0 2.5px var(--ground); transition: transform .15s }
+#maker .grip.small::before { width: 14px; height: 14px }
+#maker .grip:hover::before, #maker .grip.held::before { transform: scale(1.35) }
+#maker .grip:active { cursor: grabbing }
+#maker .grip:focus-visible { outline-offset: -10px; border-radius: 50% }
+
+#maker .desk { display: flex; justify-content: space-between; gap: calc(20 * var(--u)); padding: 0 var(--side); position: relative; z-index: 1 }
+#maker .panel { align-self: end; padding-bottom: calc(22 * var(--u)) }
+#maker .kinds { display: flex; font-size: calc(28 * var(--u)); margin-left: -.36em }
+#maker .kinds label { position: relative; padding: .3em .36em; margin-right: .1em; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; cursor: pointer }
+#maker .kinds .on { position: absolute; inset: .3em .36em; pointer-events: none }
+#maker .knobs { display: flex; flex-wrap: wrap; align-items: center; gap: .3em 1.5em; margin: .55em 0 .8em }
+#maker .knobs label { display: flex; align-items: center; gap: .6em; min-height: 32px; white-space: nowrap }
+#maker .knobs [hidden] { display: none }
+#maker input[type='range'] { appearance: none; -webkit-appearance: none; width: calc(92 * var(--u)); min-width: 74px; height: 28px; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; cursor: pointer }
+#maker input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: currentColor; border: 0 }
+#maker input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: currentColor; border: 0 }
+#maker input[type='color'] { appearance: none; -webkit-appearance: none; width: 34px; height: 26px; padding: 0; border: 2px solid var(--type); background: none; cursor: pointer }
+#maker input[type='color']::-webkit-color-swatch-wrapper { padding: 0 }
+#maker input[type='color']::-webkit-color-swatch { border: 0; border-radius: 0 }
+#maker input[type='color']::-moz-color-swatch { border: 0; border-radius: 0 }
+#maker input[type='checkbox'] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border: 2px solid var(--type); cursor: pointer; display: grid; place-items: center }
+#maker input[type='checkbox']:checked::before { content: ''; width: 10px; height: 10px; background: var(--type) }
+#maker .acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5em 1.3em }
+#maker .acts .solid + .solid { margin-left: -.7em }
+#maker .acts .link { min-height: 44px; white-space: nowrap }
+#maker .hint { margin-top: .7em; min-height: 1.4em; max-width: 44em; font-size: var(--small) }
+
+/* The pens stand up from the foot of the page, as they do on the front page. */
+#maker .tools { flex: none; display: flex; gap: calc(6 * var(--u)); height: calc(206 * var(--u)); align-self: end; margin-right: calc(-14 * var(--u)) }
+#maker .tools label { position: relative; width: calc(100 * var(--u)); height: 100%; cursor: pointer; touch-action: manipulation }
+#maker .tools svg { position: absolute; left: 0; top: 0; width: 100%; display: block; overflow: visible; transform: translateY(calc(72 * var(--u))); transition: transform .42s cubic-bezier(.3, 1.45, .5, 1) }
+@media (hover: hover) { #maker .tools label:hover svg { transform: translateY(calc(48 * var(--u))) } }
+#maker .tools input:checked ~ svg, #maker .tools label:hover input:checked ~ svg { transform: translateY(calc(8 * var(--u))) }
+#maker .tools input:focus-visible ~ svg { outline: 3px solid var(--type); outline-offset: -2px }
+#maker .kinds input:focus-visible ~ span { outline: 3px solid currentColor; outline-offset: 4px }
+
+/* Ready-made. Each mark lies on the page at its own size; nothing boxes it in. */
+.shelf { padding: calc(64 * var(--u)) var(--side) calc(72 * var(--u)) }
+.shelf h2, #use h2, #asked h2 { font: 400 calc(68 * var(--u))/1 var(--face, var(--voice)); letter-spacing: -.035em; text-wrap: balance }
+.shelf > p { margin-top: .9em; max-width: 34em }
+.shelf ul { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: calc(60 * var(--u)) calc(44 * var(--u)); margin-top: calc(48 * var(--u)) }
+.shelf li { min-width: 0 }
+.shelf img { display: block; width: calc(var(--w) * var(--u)); height: auto; max-width: 100% }
+.shelf h3 { margin-top: calc(16 * var(--u)); font: 700 1em/1.4 var(--voice) }
+.shelf li p { display: flex; gap: 1.1em; font-size: var(--small) }
+.shelf li a, .shelf li button { min-height: 32px; display: inline-flex; align-items: center; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; white-space: nowrap }
+.shelf li :is(a, button):hover { text-decoration-thickness: 3px }
+#arrows h2 { font-weight: 800 }
+#circles h2 { font-weight: 500 }
+#underlines h2 { font-weight: 900 }
+#boxes h2 { font-weight: 500 }
+
+#use { padding: calc(64 * var(--u)) var(--side) calc(70 * var(--u)) }
+#use h2 { color: var(--head) }
+#use .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(56 * var(--u)); margin-top: calc(36 * var(--u)) }
+#use h3 { font: 400 calc(30 * var(--u))/1.2 var(--face); color: var(--head); margin-bottom: .45em }
+#use pre { font-size: max(13px, calc(15.500 * var(--u))); line-height: 1.6; overflow-x: auto; margin: .8em 0 }
+#use h3 + pre { margin-top: .2em }
+#use .ways > div { min-width: 0 }
+#use .live { display: grid; grid-template-columns: 1.15fr 1fr; gap: calc(56 * var(--u)); align-items: center; margin-top: calc(56 * var(--u)); border-top: 2px solid; padding-top: calc(36 * var(--u)) }
+#use .words { position: relative; height: calc(300 * var(--u)); font: 400 calc(58 * var(--u))/1 var(--face); color: var(--head) }
+#use .words p { position: absolute; white-space: nowrap }
+#use #this { left: 0; top: 4% }
+#use #that { left: 52%; top: 74% }
+#use .at-1 #that { left: 56%; top: 14% }
+#use .at-2 #that { left: 6%; top: 80% }
+#use .live .acts { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1.4em; margin-top: 1em }
+#use .live .link { min-height: 44px }
+
+#asked { padding: calc(64 * var(--u)) var(--side) calc(70 * var(--u)) }
+#asked h2 { font-weight: 800 }
+#asked dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(56 * var(--u)); margin-top: calc(28 * var(--u)) }
+#asked dl > div { border-top: 2px solid; padding: 1em 0 1.7em }
+#asked dt { font-weight: 800; margin-bottom: .4em }
+#asked dd { max-width: 38em }
+
+.end { display: grid; grid-template-columns: auto 1fr auto auto; align-items: baseline; gap: calc(12 * var(--u)) calc(30 * var(--u)); padding: calc(26 * var(--u)) var(--side); background: #ffc9b0; color: #0f3a2b }
+.end .star { white-space: nowrap; font: 400 calc(42 * var(--u))/1.1 Caprasimo, Georgia, serif; letter-spacing: -.015em; text-decoration-thickness: .06em; text-underline-offset: .13em }
+.end .link { min-height: 44px; margin-left: .5em }
+.end p { white-space: nowrap }
+@media (min-aspect-ratio: 1/1) and (max-width: 1260px) { .end { grid-template-columns: auto 1fr } .end p { justify-self: end } }
+
+@media (max-aspect-ratio: 1/1) {
+  #maker { height: auto; min-height: 100svh }
+  #maker .stage { min-height: calc(330 * var(--u)) }
+  #maker .title { right: var(--side); width: auto }
+  #maker h1, #maker[data-pen='marker'] h1 { font-size: calc(45 * var(--u)) }
+  #maker .title p { margin-top: .6em }
+  #maker .desk { flex-direction: column; gap: 0 }
+  #maker .panel { align-self: stretch; padding-bottom: 0 }
+  #maker .kinds { font-size: calc(19 * var(--u)); flex-wrap: wrap; margin-left: -.36em }
+  #maker .kinds label { padding: .42em .36em }
+  #maker .knobs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(22 * var(--u)); font-size: max(14px, calc(14 * var(--u))) }
+  #maker .knobs label { min-height: 44px; justify-content: space-between }
+  #maker .knobs .grain { justify-content: flex-start; flex-direction: row-reverse; justify-content: space-between }
+  #maker input[type='range'] { flex: 1; min-width: 0; width: 0; max-width: calc(88 * var(--u)) }
+  #maker .tools { width: 100%; height: calc(118 * var(--u)); gap: 0; justify-content: space-between; margin: calc(6 * var(--u)) 0 0 }
+  #maker .tools label { width: calc(54 * var(--u)) }
+  #maker .tools svg { transform: translateY(calc(34 * var(--u))) }
+  #maker .tools input:checked ~ svg, #maker .tools label:hover input:checked ~ svg { transform: translateY(calc(6 * var(--u))) }
+  .shelf h2, #use h2, #asked h2 { font-size: calc(40 * var(--u)) }
+  .shelf ul { grid-template-columns: 1fr 1fr; gap: calc(34 * var(--u)) calc(26 * var(--u)) }
+  .shelf li p { gap: .9em }
+  .shelf li a, .shelf li button { min-height: 44px }
+  #use .ways, #use .live, #asked dl { grid-template-columns: 1fr }
+  #use .ways, #use .live { gap: calc(30 * var(--u)) }
+  #use h3 { font-size: calc(24 * var(--u)) }
+  #use .words { height: calc(220 * var(--u)); font-size: calc(33 * var(--u)) }
+  .end { grid-template-columns: 1fr }
+  .end p { white-space: normal }
+  .end .star { font-size: calc(36 * var(--u)) }
+}

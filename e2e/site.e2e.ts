@@ -220,10 +220,167 @@ test('what the comparison says about words that move is true', async ({ page }) 
   await expect.poll(() => off('#rough')).toBeLessThan(12);
 });
 
+for (const [width, height] of [[390, 844], [768, 1024], [1366, 650], [1440, 900], [2000, 1125]]) {
+  test(`${width}x${height}: the arrow maker fits, and its grips are on the paper`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, './hand-drawn-arrows');
+    await toFoot(page);
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.shelf img')].filter((i) => i.naturalWidth > 0).length)).toBe(24);
+    const seen = await page.evaluate(() => {
+      const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+      const [title, desk, stage] = [box('#maker .title'), box('#maker .desk'), box('#maker .stage')];
+      const grips = [...document.querySelectorAll('#maker .grip')].map((g) => g.getBoundingClientRect());
+      return {
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        titleOnDesk: title.bottom - desk.top,
+        out: grips.filter((g) => g.left + 24 < stage.left || g.left + 24 > stage.right || g.top + 24 < stage.top || g.top + 24 > stage.bottom).length,
+        under: grips.filter((g) => g.left + 24 < title.right && g.left + 24 > title.left && g.top + 24 < title.bottom).length,
+      };
+    });
+    expect(seen.over).toBeLessThanOrEqual(0);
+    expect(seen.titleOnDesk).toBeLessThanOrEqual(0);
+    expect(seen.out).toBe(0);
+    expect(seen.under).toBe(0);
+  });
+}
+
+test('an arrow is pulled, bent and moved with keys, and a new one drawn on the paper', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, './hand-drawn-arrows');
+  const ink = () => page.locator('#maker .ink').innerHTML();
+  const at = async (end: string) => {
+    const b = (await page.locator(`[data-end="${end}"]`).boundingBox())!;
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  };
+  const pull = async (from: number[], to: number[]) => {
+    await page.mouse.move(from[0], from[1]);
+    await page.mouse.down();
+    await page.mouse.move(to[0], to[1], { steps: 6 });
+    await page.mouse.up();
+  };
+  for (const end of ['b', 'a', 'm']) {
+    const [was, from] = [await ink(), await at(end)];
+    const to = [from[0] - 70, from[1] + (end == 'b' ? -90 : 60)];
+    await pull(from, to);
+    await expect.poll(ink).not.toBe(was);
+    const now = await at(end);
+    // The bend only goes across the shaft; the ends go where they are taken.
+    if (end != 'm') expect(Math.hypot(now[0] - to[0], now[1] - to[1])).toBeLessThan(2);
+  }
+  const before = await at('b');
+  await page.locator('[data-end="b"]').focus();
+  await page.keyboard.press('Shift+ArrowLeft');
+  await expect.poll(async () => Math.round((await at('b'))[0] - before[0])).toBe(-30);
+  await pull([760, 520], [1100, 300]);
+  await expect.poll(async () => (await at('a')).map(Math.round)).toEqual([760, 520]);
+  expect((await at('b')).map(Math.round)).toEqual([1100, 300]);
+});
+
+test('every pen draws every kind, and the saved files are whole', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, './hand-drawn-arrows');
+  const pick = (name: string, value: string) => page.locator(`#maker label:has([name="${name}"][value="${value}"])`).click();
+  for (const pen of ['fountain', 'pencil', 'marker', 'highlighter', 'chalk', 'brush']) {
+    await pick('pen', pen);
+    for (const kind of ['arrow', 'loop', 'circle', 'underline', 'box', 'bracket', 'cross']) {
+      const was = await page.locator('#maker .ink').innerHTML();
+      await pick('kind', kind);
+      if (kind != 'arrow' || pen == 'fountain') await expect.poll(() => page.locator('#maker .ink').innerHTML(), `${pen} ${kind}`).toMatch(/<path[^>]* d="M/);
+      expect(was, `${pen} ${kind}`).not.toContain('NaN');
+    }
+  }
+  const save = async (button: string) => {
+    const got = page.waitForEvent('download');
+    await page.locator(button).click();
+    const file = await got;
+    const parts: Buffer[] = [];
+    for await (const c of await file.createReadStream()) parts.push(c as Buffer);
+    return { name: file.suggestedFilename(), data: Buffer.concat(parts) };
+  };
+  await pick('kind', 'arrow');
+  const svg = await save('#svg');
+  expect(svg.name).toBe('hand-drawn-arrow.svg');
+  expect(svg.data.toString()).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  expect(svg.data.toString()).not.toContain('var(');
+  const png = await save('#png');
+  expect(png.name).toBe('hand-drawn-arrow.png');
+  expect(Math.max(png.data.readUInt32BE(16), png.data.readUInt32BE(20))).toBe(2000);
+  // Ink in the middle of it, and nothing at all in its corner.
+  const alpha = await page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + b64;
+    await img.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
+    const g = c.getContext('2d')!;
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let inked = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 200) inked++;
+    return { corner: d[(c.height - 1) * c.width * 4 + 3], share: inked / (c.width * c.height) };
+  }, png.data.toString('base64'));
+  expect(alpha.corner).toBe(0);
+  expect(alpha.share).toBeGreaterThan(0.01);
+  const animated = await save('#moving');
+  expect(animated.name).toBe('hand-drawn-arrow-animated.svg');
+  expect(animated.data.toString()).toContain('@keyframes');
+  expect(animated.data.toString()).toContain('prefers-reduced-motion');
+  // From the shelves: a file that is there, and one to change.
+  const made = page.locator('[data-slug="hand-drawn-loop-arrow"]');
+  expect((await save('[data-slug="hand-drawn-loop-arrow"] [data-png]')).name).toBe('hand-drawn-loop-arrow.png');
+  await made.locator('[data-change]').click();
+  await expect(page.locator('[name="kind"][value="loop"]')).toBeChecked();
+  await expect(page.locator('[data-end="b"]')).toBeInViewport();
+});
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`what the arrow page says about following is true (${reducedMotion})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion });
+    await open(page, './hand-drawn-arrows');
+    await page.locator('.live').scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.querySelector('.live')!.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    /** How far the ink is from the word it points at: nothing between them is more than its gap. */
+    const gap = () => page.evaluate(() => {
+      const w = document.querySelector('#that')!.getBoundingClientRect();
+      const inks = [...document.querySelectorAll('#use svg.human-ink path')].map((p) => p.getBoundingClientRect()).filter((r) => r.width);
+      if (!inks.length) return 999;
+      const [l, r] = [Math.min(...inks.map((q) => q.left)), Math.max(...inks.map((q) => q.right))];
+      const [t, b] = [Math.min(...inks.map((q) => q.top)), Math.max(...inks.map((q) => q.bottom))];
+      return Math.hypot(Math.max(0, w.left - r, l - w.right), Math.max(0, w.top - b, t - w.bottom)) + Math.max(0, r - w.right);
+    });
+    await expect.poll(gap, { timeout: 8000 }).toBeLessThan(26);
+    for (let i = 0; i < 3; i++) {
+      await page.locator('#move').click();
+      await expect.poll(gap).toBeLessThan(26);
+    }
+  });
+}
+
+test('a finger pulls the end of the arrow, and scrolls from the paper', async ({ browser, browserName }) => {
+  test.skip(browserName != 'chromium', 'touch is driven through Chromium');
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await open(page, './hand-drawn-arrows');
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (x: number, y: number, dx: number, dy: number) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 8, y: y + (dy * i) / 8 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const b = (await page.locator('[data-end="b"]').boundingBox())!;
+  await swipe(b.x + 24, b.y + 24, -60, -50);
+  await expect.poll(async () => Math.round((await page.locator('[data-end="b"]').boundingBox())!.x - b.x)).toBe(-60);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await swipe(200, 330, 0, -200);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(60);
+  await page.close();
+});
+
 test('search engines find every page, and only pages that exist', async ({ request }) => {
   expect(await (await request.get('./robots.txt')).text()).toContain('Sitemap: https://human-ink-ui.vercel.app/sitemap.xml');
   const pages = [...(await (await request.get('./sitemap.xml')).text()).matchAll(/<loc>https:\/\/human-ink-ui\.vercel\.app(.*?)<\/loc>/g)].map((m) => m[1]);
-  expect(pages).toEqual(['/', '/rough-notation']);
+  expect(pages).toEqual(['/', '/hand-drawn-arrows', '/rough-notation']);
   for (const p of pages) expect(await (await request.get(p)).text(), p).toContain(`<link rel="canonical" href="https://human-ink-ui.vercel.app${p}">`);
   const data = (await (await request.get('/')).text()).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1];
   expect(JSON.parse(data)['@type']).toBe('SoftwareSourceCode');
